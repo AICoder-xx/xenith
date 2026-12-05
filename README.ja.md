@@ -6,6 +6,17 @@
 
 Pearl（PRL）の `pearlhash` アルゴリズムに対応した、高効率の NVIDIA CUDA マイナーです。
 
+## v1.0.0 リリースの主な内容
+
+- `pearlhash` 専用 CUDA Tensor Core エンジンを搭載（Blackwell `sm_120a` で Tensor 稼働サイクル約 99.5%）、Ada Lovelace および Ampere 世代のネイティブカーネルも同梱
+- Peryn プール実測の実効ハッシュレート（0.5% 手数料控除後）：RTX 5090 **443.8 TH/s**（0.894 TH/W）、RTX 4090 **365.5 TH/s**（平均 415.5 W で 0.880 TH/W）、RTX 5080 **227.8 TH/s**（260 W / 810 MHz で 0.884 TH/W）
+- `--mclock`、`--cclock`、`--pl` は変更前の GPU 状態をディスクに記録し、ハードウェアの `[min, max]` 範囲内に電力上限を収め、`SIGINT` / `SIGTERM` や再起動復旧時にドライバーの既定クロックへ復元
+- 異なる GPU を混載したリグでも起動時にカード別の最適カーネルとバッチサイズを自動選択し、単一デーモン・`:4068` 監視ポートで統合管理（スキップされたカードは起動ログに明記）
+- Linux x86-64 / HiveOS 向けの自己完結型ランタイム（`glibc >= 2.31`、ELF シンボル `<= 2.30`）により、Python、Docker、`zstd`、CUDA Toolkit の事前導入なしで稼働
+- 起動時に Ed25519 署名付きマニフェストと各コンポーネントを検証し、改ざん検知時は終了コード `78` で停止
+- Peryn、Kryptex、LuckyPool、HeroMiners、Pearl Fortune、2Miners での Stratum TCP/TLS シェア受理と主・予備プールの自動フェイルオーバーを実機確認済み
+- リリース記念開発手数料 **0.5%**（署名スケジュールにより `0.25%–1.0%` に制限）
+
 ## 対応環境と開発手数料
 
 NVIDIA Ampere、Ada Lovelace、Blackwell 世代の GPU に対応しています。対象 OS は x86-64 版 Ubuntu 20.04 / 22.04 / 24.04 LTS と HiveOS です。HiveOS 向けには Custom Miner パッケージを配布しています。ホストには GPU と同梱 CUDA ランタイムに対応する NVIDIA ドライバー、および glibc 2.31 以降が必要です。同梱 ELF バイナリが要求する glibc シンボルのバージョンは最大 2.30 です。
@@ -89,7 +100,7 @@ sha256sum -c SHA256SUMS.txt
 ```sh
 curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash -s -- \
   --algo pearlhash --url 'tls://hk.pool.peryn.ai:3443' \
-  --url 'singapore.pool.peryn.ai:3333' --user '<YOUR_PRL_WALLET>' --worker 'rig01'
+  --url 'singapore.pool.peryn.ai:3333' --user '<YOUR_PRL_WALLET>' --worker 'rig01' --mclock 810
 
 systemctl status xenith --no-pager
 journalctl -u xenith -f
@@ -97,7 +108,7 @@ journalctl -u xenith -f
 
 ### HiveOS Custom Miner
 
-Flight Sheet で `PRL` と受取ウォレットを選び、マイナーを **Custom** にして **Setup Miner Config** を開きます。各項目を保存し、対象のリグに Flight Sheet を適用してください。
+Flight Sheet で `PRL` と受取ウォレットを選び、マイナーを **Custom** にして **Setup Miner Config** を開きます（または下の Flight Sheet JSON をコピーし、HiveOS の **Flight Sheets → Import from Clipboard** で一括インポートできます）。各項目を保存し、対象のリグに Flight Sheet を適用してください。
 
 | 項目 | 設定値 |
 | --- | --- |
@@ -107,7 +118,37 @@ Flight Sheet で `PRL` と受取ウォレットを選び、マイナーを **Cus
 | ウォレットとワーカーのテンプレート | `%WAL%.%WORKER_NAME%` |
 | プール URL | `tls://hk.pool.peryn.ai:3443` |
 | パスワード（Pass） | `x` |
-| 追加引数（Extra config arguments） | 空欄でドライバーの設定を使用します。対応する RTX 5080 では `--mclock 810 --pl 260` でメモリクロック 810 MHz、電力上限 260 W を指定できます。 |
+| 追加引数（Extra config arguments） | RTX 30/40/50 共通で発熱・電力を抑える `--mclock 810` を推奨します（RTX 5080 高効率設定は `--mclock 810 --pl 260`、空欄でドライバー既定値）。 |
+
+```json
+{
+  "name": "PRL_XENITH_CUSTOM",
+  "isFavorite": false,
+  "items": [
+    {
+      "coin": "PRL",
+      "pool_ssl": false,
+      "pool_urls": [
+        "hk.pool.peryn.ai:3333",
+        "singapore.pool.peryn.ai:3333"
+      ],
+      "dpool_ssl": false,
+      "miner": "custom",
+      "miner_alt": "xenith",
+      "miner_config": {
+        "url": "hk.pool.peryn.ai:3333\nsingapore.pool.peryn.ai:3333",
+        "algo": "pearlhash",
+        "pass": "x",
+        "miner": "xenith",
+        "template": "%WAL%.%WORKER_NAME%",
+        "install_url": "https://github.com/AICoder-xx/xenith/releases/download/v1.0.0/xenith-1.0.0-hiveos.tar.gz",
+        "user_config": "--mclock 810"
+      },
+      "pool_geo": []
+    }
+  ]
+}
+```
 
 ### コマンドラインから直接起動
 
@@ -148,6 +189,10 @@ sudo bash ./install.sh --archive ./xenith-1.0.0-linux-x86_64.tar.zst
 6 GPU 搭載のリグ 1 台でマイニングエンジンを 2 時間連続運転しました。ワーカープロセスの再起動は 0 回、NVIDIA Xid エラーは 0 件でした。マイナーサービスのスワップ使用量は 5 秒間隔で 1,441 回測定し、最大値は 0 MiB でした。
 
 GPU OS の管理エージェントにリグを登録すると、パソコンやスマートフォンのブラウザーからリグを遠隔監視し、複数ワーカーのプールを一括で切り替えたり、3D ビューで個々のカードを確認・調整したりできます。プールの採掘実績、通貨レート、消費電力、設定した電気料金から、電気代を差し引いた推定純収益を随時確認できます。
+
+## 不具合の報告
+
+不具合を報告する際は、OS とカーネルのバージョン、GPU 型番と NVIDIA ドライバーのバージョン、接続先プール、`xenith --dry-run` の出力（該当する場合）、および `/var/log/xenith/miner.log`（HiveOS では `/var/log/miner/custom/xenith.log`）の先頭 40 行前後を添えてください。
 
 ## ライセンスと第三者ソフトウェア
 

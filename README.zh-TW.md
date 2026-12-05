@@ -6,6 +6,17 @@
 
 針對 Pearl（PRL）打造的高能效 NVIDIA CUDA 挖礦軟體，採用 `pearlhash` 演算法。
 
+## v1.0.0 版本重點
+
+- 專為 `pearlhash` 最佳化的 CUDA Tensor Core 運算引擎（Blackwell `sm_120a` Tensor 忙碌週期達約 99.5%），原生支援 Ada Lovelace 與 Ampere 架構顯示卡
+- Peryn 礦池實測使用者淨算力（已扣除 0.5% 首發費率）：RTX 5090 **443.8 TH/s**（0.894 TH/W）、RTX 4090 **365.5 TH/s**（0.880 TH/W，平均功耗 415.5 W）、RTX 5080 **227.8 TH/s**（260 W / 810 MHz 下 0.884 TH/W）
+- `--mclock`、`--cclock`、`--pl` 會在套用前將原狀態寫入磁碟，依硬體 `[min, max]` 範圍安全限制功耗上限，並在收到 `SIGINT`、`SIGTERM` 或異常重啟恢復時自動還原驅動預設時脈
+- 多卡混插機臺於啟動時逐卡自動分配對應核心與批次大小，共用單一常駐程序與 `:4068` 監控連接埠，並在啟動日誌清楚標示略過的顯示卡
+- 內建獨立 Linux x86-64 與 HiveOS 執行環境（`glibc >= 2.31`，ELF 符號版本 `<= 2.30`），主機無須安裝 Python、Docker、`zstd` 或 CUDA Toolkit
+- 啟動時強制驗證 Ed25519 簽章清單與元件完整性，若遭竄改立即以結束碼 `78` 終止啟動
+- 已於實體顯示卡驗證 Peryn、Kryptex、LuckyPool、HeroMiners、Pearl Fortune 與 2Miners 之 Stratum TCP/TLS 份額接受與主備礦池自動切換
+- 首發優惠開發費率 **0.5%**（簽章機制硬性限制於 `0.25%–1.0%` 區間）
+
 ## 支援平臺與開發費率
 
 支援 NVIDIA Ampere、Ada Lovelace 與 Blackwell 架構顯示卡，可在 x86-64 版 Ubuntu 20.04、22.04、24.04 LTS 上執行，另提供 HiveOS 自訂礦工套件。主機須安裝與顯示卡及隨附 CUDA 執行環境相容的 NVIDIA 驅動程式。支援的主機環境從 glibc 2.31 起，套件內 ELF 執行檔及函式庫所需的最高 glibc 符號版本為 2.30。
@@ -89,7 +100,7 @@ sha256sum -c SHA256SUMS.txt
 ```sh
 curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash -s -- \
   --algo pearlhash --url 'tls://hk.pool.peryn.ai:3443' \
-  --url 'singapore.pool.peryn.ai:3333' --user '<YOUR_PRL_WALLET>' --worker 'rig01'
+  --url 'singapore.pool.peryn.ai:3333' --user '<YOUR_PRL_WALLET>' --worker 'rig01' --mclock 810
 
 systemctl status xenith --no-pager
 journalctl -u xenith -f
@@ -97,7 +108,7 @@ journalctl -u xenith -f
 
 ### HiveOS 自訂礦工
 
-在飛行表中選取 `PRL` 與對應錢包，將礦工設為 **Custom**，開啟 **Setup Miner Config**。填妥並儲存後，將飛行表套用至目標礦機。
+在飛行表中選取 `PRL` 與對應錢包，將礦工設為 **Custom** 並開啟 **Setup Miner Config**（或直接複製下方 Flight Sheet JSON，於 HiveOS **Flight Sheets → Import from Clipboard** 一鍵匯入）。填妥並儲存後，將飛行表套用至目標礦機。
 
 | 欄位 | 設定值 |
 | --- | --- |
@@ -107,7 +118,37 @@ journalctl -u xenith -f
 | 錢包與礦機名稱範本 | `%WAL%.%WORKER_NAME%` |
 | 礦池網址（Pool URL） | `tls://hk.pool.peryn.ai:3443` |
 | 密碼（Pass） | `x` |
-| 額外參數（Extra config arguments） | 留白沿用驅動程式設定。若 RTX 5080 支援，可填入 `--mclock 810 --pl 260`，將顯示記憶體設為 810 MHz、板卡功耗上限設為 260 W。 |
+| 額外參數（Extra config arguments） | 建議填入 `--mclock 810`（RTX 30/40/50 通用降溫省電；RTX 5080 甜點檔可填 `--mclock 810 --pl 260`，留白則沿用驅動預設值）。 |
+
+```json
+{
+  "name": "PRL_XENITH_CUSTOM",
+  "isFavorite": false,
+  "items": [
+    {
+      "coin": "PRL",
+      "pool_ssl": false,
+      "pool_urls": [
+        "hk.pool.peryn.ai:3333",
+        "singapore.pool.peryn.ai:3333"
+      ],
+      "dpool_ssl": false,
+      "miner": "custom",
+      "miner_alt": "xenith",
+      "miner_config": {
+        "url": "hk.pool.peryn.ai:3333\nsingapore.pool.peryn.ai:3333",
+        "algo": "pearlhash",
+        "pass": "x",
+        "miner": "xenith",
+        "template": "%WAL%.%WORKER_NAME%",
+        "install_url": "https://github.com/AICoder-xx/xenith/releases/download/v1.0.0/xenith-1.0.0-hiveos.tar.gz",
+        "user_config": "--mclock 810"
+      },
+      "pool_geo": []
+    }
+  ]
+}
+```
 
 ### 前景執行命令列程式
 
@@ -148,6 +189,10 @@ sudo bash ./install.sh --archive ./xenith-1.0.0-linux-x86_64.tar.zst
 挖礦引擎曾在同一部六卡礦機上連續執行兩小時。工作程序重新啟動 0 次，NVIDIA Xid 錯誤 0 次。每五秒量測一次，累計 1,441 筆，礦工服務的交換空間取樣峰值為 0 MiB。
 
 礦機接入 GPU OS 管理代理程式後，即可透過桌面或行動瀏覽器遠端監控、批次切換礦池，並在 3D 介面逐卡檢視與調校。管理介面依礦池產出、幣價、耗電量與設定電價，持續估算扣除電費後的淨收益。
+
+## 問題回報
+
+回報問題時請附上作業系統與核心版本、顯示卡型號與 NVIDIA 驅動程式版本、連線礦池、`xenith --dry-run` 輸出（如適用），以及 `/var/log/xenith/miner.log`（HiveOS 為 `/var/log/miner/custom/xenith.log`）開頭約 40 行日誌。
 
 ## 授權條款與第三方聲明
 

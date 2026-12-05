@@ -6,6 +6,17 @@
 
 Pearl(PRL)의 `pearlhash` 알고리즘에 맞춰 설계한 고효율 NVIDIA CUDA 채굴 프로그램입니다.
 
+## v1.0.0 릴리스 주요 변경 사항
+
+- `pearlhash` 전용 CUDA Tensor Core 엔진 탑재(Blackwell `sm_120a` 기준 Tensor 활성 사이클 약 99.5%), Ada Lovelace 및 Ampere 아키텍처 네이티브 커널 포함
+- Peryn 풀 실측 사용자 순해시레이트(0.5% 출시 수수료 차감 후): RTX 5090 **443.8 TH/s**(0.894 TH/W), RTX 4090 **365.5 TH/s**(평균 415.5 W 기준 0.880 TH/W), RTX 5080 **227.8 TH/s**(260 W / 810 MHz 기준 0.884 TH/W)
+- `--mclock`, `--cclock`, `--pl`은 변경 전 GPU 상태를 디스크에 기록하고 하드웨어 `[min, max]` 범위로 전력 제한을 안전하게 보정하며, `SIGINT` / `SIGTERM` 종료나 재시작 복구 시 드라이버 기본 클록으로 복원
+- 서로 다른 GPU를 혼용한 채굴기에서도 시작 시 카드별 최적 커널과 배치 크기를 자동 배정하여 단일 데몬 및 `:4068` 텔레메트리 포트로 통합 운영(제외된 카드는 시작 로그에 표시)
+- 자체 포함된 Linux x86-64 및 HiveOS 런타임(`glibc >= 2.31`, ELF 심볼 `<= 2.30`)으로 Python, Docker, `zstd`, CUDA Toolkit 별도 설치 없이 바로 실행
+- 시작 시 Ed25519 서명 매니페스트와 번들 구성 요소를 검증하며 변조 감지 시 종료 코드 `78`로 즉시 중단
+- Peryn, Kryptex, LuckyPool, HeroMiners, Pearl Fortune, 2Miners에서 Stratum TCP/TLS 셰어 승인 및 주·예비 풀 자동 페일오버 실기 검증 완료
+- 출시 기념 개발 수수료 **0.5%**(서명 스케줄을 통해 `0.25%–1.0%` 범위로 제한)
+
 ## 지원 환경 및 개발 수수료
 
 NVIDIA Ampere, Ada Lovelace, Blackwell 계열 GPU를 지원합니다. 대상 운영체제는 x86-64용 Ubuntu 20.04 / 22.04 / 24.04 LTS이며 HiveOS용 Custom Miner 패키지도 제공합니다. GPU 및 내장 CUDA 런타임과 호환되는 NVIDIA 드라이버가 필요합니다. 호스트의 glibc 요구 버전은 2.31 이상이며, 패키지 내 ELF 바이너리가 요구하는 glibc 심볼 버전은 최대 2.30입니다.
@@ -89,7 +100,7 @@ sha256sum -c SHA256SUMS.txt
 ```sh
 curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash -s -- \
   --algo pearlhash --url 'tls://hk.pool.peryn.ai:3443' \
-  --url 'singapore.pool.peryn.ai:3333' --user '<YOUR_PRL_WALLET>' --worker 'rig01'
+  --url 'singapore.pool.peryn.ai:3333' --user '<YOUR_PRL_WALLET>' --worker 'rig01' --mclock 810
 
 systemctl status xenith --no-pager
 journalctl -u xenith -f
@@ -97,7 +108,7 @@ journalctl -u xenith -f
 
 ### HiveOS Custom Miner
 
-플라이트 시트에서 코인 `PRL`과 지갑을 선택한 뒤 마이너를 **Custom**으로 지정하고 **Setup Miner Config**를 여세요. 아래 값을 저장한 뒤 대상 채굴기에 시트를 적용하세요.
+플라이트 시트에서 코인 `PRL`과 지갑을 선택한 뒤 마이너를 **Custom**으로 지정하고 **Setup Miner Config**를 여세요(또는 아래 Flight Sheet JSON을 복사해 HiveOS **Flight Sheets → Import from Clipboard**로 바로 가져올 수 있습니다). 아래 값을 저장한 뒤 대상 채굴기에 시트를 적용하세요.
 
 | 항목 | 입력값 |
 | --- | --- |
@@ -107,7 +118,37 @@ journalctl -u xenith -f
 | 지갑 및 워커 템플릿 | `%WAL%.%WORKER_NAME%` |
 | 풀 URL | `tls://hk.pool.peryn.ai:3443` |
 | 비밀번호(Pass) | `x` |
-| 추가 인수(Extra config arguments) | 비워 두면 드라이버 설정을 사용합니다. 지원되는 RTX 5080에서 `--mclock 810 --pl 260`은 메모리 클록 810 MHz, 보드 전력 상한 260 W를 요청합니다. |
+| 추가 인수(Extra config arguments) | 발열과 유휴 전력을 줄이기 위해 RTX 30/40/50 공통으로 `--mclock 810`을 권장합니다(RTX 5080 고효율 설정은 `--mclock 810 --pl 260`, 비워 두면 드라이버 기본값 사용). |
+
+```json
+{
+  "name": "PRL_XENITH_CUSTOM",
+  "isFavorite": false,
+  "items": [
+    {
+      "coin": "PRL",
+      "pool_ssl": false,
+      "pool_urls": [
+        "hk.pool.peryn.ai:3333",
+        "singapore.pool.peryn.ai:3333"
+      ],
+      "dpool_ssl": false,
+      "miner": "custom",
+      "miner_alt": "xenith",
+      "miner_config": {
+        "url": "hk.pool.peryn.ai:3333\nsingapore.pool.peryn.ai:3333",
+        "algo": "pearlhash",
+        "pass": "x",
+        "miner": "xenith",
+        "template": "%WAL%.%WORKER_NAME%",
+        "install_url": "https://github.com/AICoder-xx/xenith/releases/download/v1.0.0/xenith-1.0.0-hiveos.tar.gz",
+        "user_config": "--mclock 810"
+      },
+      "pool_geo": []
+    }
+  ]
+}
+```
 
 ### 명령줄에서 직접 실행
 
@@ -148,6 +189,10 @@ sudo bash ./install.sh --archive ./xenith-1.0.0-linux-x86_64.tar.zst
 GPU 6장을 장착한 채굴기 한 대에서 채굴 엔진을 2시간 연속 가동했습니다. 워커 프로세스 재시작은 0회, NVIDIA Xid 오류는 0건이었습니다. 5초 간격으로 수집한 1,441개 표본에서 채굴 서비스의 스왑 사용량 최댓값은 0 MiB였습니다.
 
 GPU OS 관리 에이전트에 채굴기를 등록하면 PC와 모바일 브라우저에서 채굴기를 원격 모니터링하고, 여러 워커의 풀을 일괄 전환하거나 3D 화면에서 개별 카드를 확인하고 튜닝할 수 있습니다. 콘솔은 풀 채굴 실적, 코인 시세, 소비 전력, 설정한 전기요금을 바탕으로 전기료를 차감한 예상 순수익을 갱신합니다.
+
+## 문제 보고
+
+문제를 제보할 때는 운영체제 및 커널 버전, GPU 모델과 NVIDIA 드라이버 버전, 접속 풀, `xenith --dry-run` 출력(해당하는 경우), 그리고 `/var/log/xenith/miner.log`(HiveOS는 `/var/log/miner/custom/xenith.log`)의 처음 약 40줄을 함께 알려 주세요.
 
 ## 라이선스 및 서드파티 고지
 

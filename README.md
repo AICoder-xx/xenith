@@ -6,6 +6,17 @@
 
 A high-efficiency NVIDIA CUDA miner for Pearl (PRL), using the `pearlhash` algorithm.
 
+## Release v1.0.0 highlights
+
+- Dedicated `pearlhash` CUDA Tensor Core engine (~99.5% Tensor Core active cycles on Blackwell `sm_120a`), with native kernels for Ada Lovelace and Ampere GPUs
+- Peryn pool verified net user hashrate (after 0.5% launch fee): **443.8 TH/s** (0.894 TH/W) on RTX 5090, **365.5 TH/s** (0.880 TH/W, 415.5 W avg) on RTX 4090, and **227.8 TH/s** (0.884 TH/W at 260 W / 810 MHz) on RTX 5080
+- `--mclock`, `--cclock` and `--pl` persist pre-mining GPU state to disk, clamp power limits to hardware `[min, max]` bounds, and restore stock clocks on `SIGINT`, `SIGTERM` or restart recovery
+- Automatic mixed-GPU routing on multi-card rigs assigns each card's kernel and batch size under one daemon and `:4068` telemetry port, naming any skipped GPU in the startup log
+- Self-contained Linux x86-64 and HiveOS runtime (`glibc >= 2.31`, ELF symbols `<= 2.30`) runs without Python, Docker, `zstd` or CUDA Toolkit on the host
+- Startup Ed25519 manifest check verifies bundled components before CUDA initialization and stops with exit code `78` if modified
+- Verified Stratum TCP/TLS share acceptance across Peryn, Kryptex, LuckyPool, HeroMiners, Pearl Fortune and 2Miners with primary/backup failover
+- Promotional **0.5%** launch developer fee (cryptographically bounded to `0.25%–1.0%`)
+
 ## Platforms and developer fee
 
 Xenith supports NVIDIA Ampere, Ada Lovelace and Blackwell GPUs on x86-64 Ubuntu 20.04, 22.04 and 24.04 LTS, and ships as a HiveOS Custom Miner. Use an NVIDIA driver compatible with your GPU and the bundled CUDA runtime. The supported host baseline is glibc 2.31. The highest glibc symbol version required by the bundled ELF binaries is 2.30.
@@ -89,7 +100,7 @@ Replace `<YOUR_PRL_WALLET>` with your public Pearl payout address and `rig01` wi
 ```sh
 curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash -s -- \
   --algo pearlhash --url 'tls://hk.pool.peryn.ai:3443' \
-  --url 'singapore.pool.peryn.ai:3333' --user '<YOUR_PRL_WALLET>' --worker 'rig01'
+  --url 'singapore.pool.peryn.ai:3333' --user '<YOUR_PRL_WALLET>' --worker 'rig01' --mclock 810
 
 systemctl status xenith --no-pager
 journalctl -u xenith -f
@@ -97,7 +108,7 @@ journalctl -u xenith -f
 
 ### HiveOS Custom Miner
 
-Select coin `PRL`, choose your wallet, select **Custom** as the miner and open **Setup Miner Config**. Apply the saved flight sheet to your rig.
+Select coin `PRL`, choose your wallet, select **Custom** as the miner and open **Setup Miner Config** (or copy the Flight Sheet JSON below and click **Flight Sheets → Import from Clipboard** in HiveOS). Apply the saved flight sheet to your rig.
 
 | Field | Value |
 | --- | --- |
@@ -107,7 +118,37 @@ Select coin `PRL`, choose your wallet, select **Custom** as the miner and open *
 | Wallet and worker template | `%WAL%.%WORKER_NAME%` |
 | Pool URL | `tls://hk.pool.peryn.ai:3443` |
 | Pass | `x` |
-| Extra config arguments | Leave empty for driver defaults. On a suitable RTX 5080, `--mclock 810 --pl 260` requests 810 MHz memory and a 260 W limit. |
+| Extra config arguments | `--mclock 810` recommended across RTX 30/40/50 (`--mclock 810 --pl 260` for the RTX 5080 sweet spot; leave empty for stock driver clocks). |
+
+```json
+{
+  "name": "PRL_XENITH_CUSTOM",
+  "isFavorite": false,
+  "items": [
+    {
+      "coin": "PRL",
+      "pool_ssl": false,
+      "pool_urls": [
+        "hk.pool.peryn.ai:3333",
+        "singapore.pool.peryn.ai:3333"
+      ],
+      "dpool_ssl": false,
+      "miner": "custom",
+      "miner_alt": "xenith",
+      "miner_config": {
+        "url": "hk.pool.peryn.ai:3333\nsingapore.pool.peryn.ai:3333",
+        "algo": "pearlhash",
+        "pass": "x",
+        "miner": "xenith",
+        "template": "%WAL%.%WORKER_NAME%",
+        "install_url": "https://github.com/AICoder-xx/xenith/releases/download/v1.0.0/xenith-1.0.0-hiveos.tar.gz",
+        "user_config": "--mclock 810"
+      },
+      "pool_geo": []
+    }
+  ]
+}
+```
 
 ### Standalone CLI
 
@@ -148,6 +189,10 @@ The table lists regional connection templates. The last column identifies the tr
 In a two-hour validation run of the mining engine on one six-GPU rig, the workers restarted 0 times and NVIDIA recorded 0 Xid errors. Peak sampled swap use for the miner service was 0 MiB across 1,441 samples taken five seconds apart.
 
 After enrolling rigs with the GPU OS management agent, the fleet console is available from desktop and mobile browsers. Monitor rigs remotely, switch a group of workers to another pool, or inspect and tune an individual card in the 3D view. The console estimates net earnings from pool output, coin prices, measured or estimated power draw, and your electricity rate.
+
+## Reporting problems
+
+Please include your OS and kernel version, GPU model(s) and NVIDIA driver version, pool endpoint, `xenith --dry-run` routing output (if applicable), and the first ~40 lines of `/var/log/xenith/miner.log` (or `/var/log/miner/custom/xenith.log` on HiveOS).
 
 ## License and third-party notices
 
