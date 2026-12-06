@@ -1,213 +1,193 @@
-[English](./README.md) | [繁體中文](./README.zh-TW.md) | [日本語](./README.ja.md) | [한국어](./README.ko.md)
+# Xenith Miner — Intelligent Silicon-Aware CUDA Miner for Pearl (PRL)
 
-# Xenith v1.0.1
+[![Latest Release](https://img.shields.io/badge/release-v1.1.0-10b981?style=flat-square)](../../releases/latest)
+[![Platform](https://img.shields.io/badge/platform-Linux%20x86__64%20%7C%20HiveOS-2563eb?style=flat-square)](https://powcoins.ai/xenith)
+[![GPUs](https://img.shields.io/badge/NVIDIA-B200%20%7C%20H200%20%7C%20H100%20%7C%20RTX%2050%2F40%2F30-76b900?style=flat-square)](#supported-architectures)
+[![Auto-Tune](https://img.shields.io/badge/Per--Die%20Auto--Tune-S%2FA%2FB%2FC%20Silicon%20Grading-f59e0b?style=flat-square)](#per-die-silicon-auto-tune---why-uniform-overclocks-leave-money-on-the-table)
 
-![NVIDIA CUDA](https://img.shields.io/badge/GPU-NVIDIA%20CUDA-24648b) ![Linux x86-64](https://img.shields.io/badge/Linux-x86__64-24648b) ![HiveOS Custom Miner](https://img.shields.io/badge/HiveOS-Custom%20Miner-24648b)
+**[Interactive Command Generator & Official Downloads (powcoins.ai/xenith)](https://powcoins.ai/xenith)** · **[中文完整说明 (跳至底部)](#xenith-v110-中文完整指南按卡体质智能寻优)**
 
-A high-efficiency NVIDIA CUDA miner for Pearl (PRL), using the `pearlhash` algorithm.
+**Xenith** is a high-efficiency Linux `x86_64` & HiveOS CUDA Tensor miner for **Pearl (`PRL` / `PearlHash`)**, featuring **wave-aligned SASS Tensor kernels** and the industry's first **Per-Die Silicon Auto-Tune Engine (`--auto-tune`)** that models each individual GPU's physical CMOS leakage, V/F undervolt frontier, clock-stretching threshold, and chassis thermal envelope while mining live.
 
-## Release v1.0.1 highlights
+- **Launch Fee**: **`0.5%`** below Pearl block `180,000` (`1.0%` starting at block `180,000`; signed configuration updates bounded strictly within `0.25%–1.0%`).
+- **Zero Host Dependencies**: Portable native binaries (`GLIBC >= 2.30`) verified out-of-the-box on **Ubuntu 20.04 / 22.04 / 24.04+**, **HiveOS**, **MMPOS**, and headless containers.
 
-- Set core and memory clock offsets in MHz with native NVML (`--coff`, `--moff`), apply settings after startup with `--oc-delay`, or reset clocks, offsets and the power limit with `sudo /opt/xenith/bin/xenith --reset-oc`. After an unexpected exit or forced stop, Xenith recovers each card’s saved offsets and power limit by PCI slot.
-- For RTX 50 series, use `--mclock 810`. On RTX 5080 with GDDR7 and driver 595.99.02, the core sustained 2800+ MHz in P5 at this setting. `--mclock 405` put the core in P8 at 180 MHz. The 405 MHz memory lock is an optional low-power setting for supported RTX 30, RTX 40 and CMP cards.
-- The TUI now shows the core clock offset (`+coff`), memory temperature where available, restart count per GPU, and `Pool credited estimate (1h/6h/24h)`. Persistent NVML telemetry feeds the display. Set the local averaging window with `--hashrate-avg` (default 30 seconds).
-- Improved Stratum socket `SIGPIPE` handling in long-running worker processes so transient stream closures no longer reset active workers, helping long-run pool-credited hashrate track local hashrate. In multi-rig fleet validation across six rigs (32× RTX 5080 at 7.537 PH/s), `SIGPIPE` events, worker errors and restarts were all zero.
-- `--exit-on-error` returns `70` for a worker or GPU fault, `72` for a startup timeout, stall or driver timeout, and `75` for a missing GPU. Startup identifies missing PCIe cards and can continue on available GPUs. A `*` skips one position in a per-card tuning list, e.g. `--coff '300,*,350'`.
-- Slim Docker and cloud containers can start without `/etc/machine-id` or with `/tmp` as the working directory.
+---
 
-## Downloads and SHA-256 checksums
+## Per-Die Silicon Auto-Tune — Why Uniform Overclocks Leave Money on the Table
 
-Use either download channel. Both distribute the same files. Each archive also has a checksum sidecar.
+No two GPUs off the same wafer are identical. Across a controlled **32 × NVIDIA GeForce RTX 5080** production fleet audit, identical-model cards exhibited massive physical silicon variance:
 
-[Release page and configurator](https://powcoins.ai/xenith) · [GitHub Release v1.0.1](https://github.com/AICoder-xx/xenith/releases/tag/v1.0.1) · [Checksum list](./SHA256SUMS.txt)
+- **`40.2 W` Silicon Leakage Spread at the Exact Same Clock**: Locked at `2,250 MHz` core / `810 MHz` memory, an **S-Tier Golden die** draws just **`160.3 W` (`1.180 TH/W`)**, whereas a **C-Tier high-leakage die** draws **`200.5 W` (`0.956 TH/W`)**.
+- **`+18.0 TH/s` (`+7.7%`) Throughput Gap at `260 W`**: Output across identical RTX 5080s ranges from **`233.7 TH/s` to `251.7 TH/s`** at the same `260 W` power limit.
+- **Hidden PLL Clock-Stretching Trap**: Pushing uniform high core offsets (`+415 MHz`) causes weaker dies to report higher MHz in `nvidia-smi` while **actual Tensor proof work drops by `-5.5 TH/s`** before any crash occurs.
+- **Zero-Gain $V_{\max}$ Power Waste Above `308 W`**: Under optimal undervolt, S-Tier RTX 5080s hit NVIDIA's `3,082 MHz` VBIOS boost ceiling at **`305–309 W` (`265.8 TH/s`)** — setting `--pl 360` wastes **`+51 W` of PSU headroom for `0.0 TH/s` gain**.
 
-| File | POWCOINS mirror | GitHub Release |
-| --- | --- | --- |
-| `xenith-1.0.1-linux-x86_64.tar.zst` | [Download](https://dl.powcoins.ai/xenith/v1.0.1/xenith-1.0.1-linux-x86_64.tar.zst) · [Checksums](https://dl.powcoins.ai/xenith/v1.0.1/xenith-1.0.1-linux-x86_64.tar.zst.sha256) | [Download](https://github.com/AICoder-xx/xenith/releases/download/v1.0.1/xenith-1.0.1-linux-x86_64.tar.zst) · [Checksums](https://github.com/AICoder-xx/xenith/releases/download/v1.0.1/xenith-1.0.1-linux-x86_64.tar.zst.sha256) |
-| `xenith-1.0.1-hiveos.tar.gz` | [Download](https://dl.powcoins.ai/xenith/v1.0.1/xenith-1.0.1-hiveos.tar.gz) · [Checksums](https://dl.powcoins.ai/xenith/v1.0.1/xenith-1.0.1-hiveos.tar.gz.sha256) | [Download](https://github.com/AICoder-xx/xenith/releases/download/v1.0.1/xenith-1.0.1-hiveos.tar.gz) · [Checksums](https://github.com/AICoder-xx/xenith/releases/download/v1.0.1/xenith-1.0.1-hiveos.tar.gz.sha256) |
-| `install.sh` | [Download](https://powcoins.ai/xenith/install.sh) | [Download](https://github.com/AICoder-xx/xenith/releases/download/v1.0.1/install.sh) |
+### Verified Real-Hardware Gains (`Xenith v1.1.0 --auto-tune`)
 
-| File | Size | SHA-256 |
-| --- | --- | --- |
-| `xenith-1.0.1-linux-x86_64.tar.zst` | 188.9 MiB | `9fa1bfe42d3075c37ae00cb73a9e1cb980d64bcb7cfc33315c99c97e8af2e8d6` |
-| `xenith-1.0.1-hiveos.tar.gz` | 210.4 MiB | `f8b96a09b5c41dc767e4e615eedef92fe421efe400c5ffc2e01bf7cd425cfc28` |
-| `install.sh` | 997.8 KiB | `bb8e8c8588ef6e840928eab4177b23e9755c127813fc6e90be45be79197fd78b` |
+| Operating Profile | Measured GPU Power | Measured Hashrate | Board Efficiency | Verified Hardware Impact |
+| :--- | :---: | :---: | :---: | :--- |
+| **Stock Out-of-Box (`360 W` PL, stock clocks)** | `320–355 W` / GPU | `224–232 TH/s` | `0.68–0.72 TH/W` | High GDDR7 heat & wasted $V_{\max}$ power |
+| **`--auto-tune --tune-mode efficiency`** | **`162–186 W` / GPU (`-45% ~ -52%` Power!)** | `207–212 TH/s` | **`1.14–1.186 TH/W` (`+65%` Efficiency!)** | Breaks below NVIDIA's `250 W` VBIOS PL floor via dual-regime core lock; runs at **`48–59°C`** |
+| **`--auto-tune --tune-mode cap` (`32 × RTX 5080` Fleet)** | **`8,304.5 W` (`-5.5 W` lower than uniform `260 W`)** | **`7,714 TH/s` (`+177.4 TH/s` vs uniform OC / `+580+ TH/s` vs stock offset!)** | **`0.928 TH/W`** | **Equivalent to +0.73 FREE RTX 5080** on the exact same wall power; `0` cards in `88°C` thermal throttle |
+| **`--auto-tune --tune-mode profit` (Peak Output)** | **`305–309 W` (auto-clips `360 W` dead zone)** | **Up to `265.8–267.1 TH/s` (`+17%~18%` vs stock)** | `0.86 TH/W` | Solves $\frac{dH_i}{dP_i} = \frac{\text{Elec Cost}}{\text{Revenue}}$ per die in **`< 0.06 ms`** |
 
-Download the three files and the repository checksum list into the same directory, then run
+### Multi-Architecture Real-Hardware Benchmark Matrix (Datacenter, Workstation & RTX 50 / 40 / 30)
 
-```sh
-sha256sum -c SHA256SUMS.txt
-```
+Measured live on **118 physical GPUs across 38 NVIDIA models** against production Stratum pools (`PearlHash` / `K = 65,536`):
 
-## Quick start
+| GPU Model | Arch / SMs | Stock Baseline | `--auto-tune` / Native Tensor Engine | Best Board Efficiency | Max Power Cut | Peak Output (`v1.1.0`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **NVIDIA B200 (180GB HBM3e)** | `sm_100a` / 148 | `863.4–872.4 TH/s @ 984 W` | **5th-Gen `tcgen05` + `256 KB` TMEM (`+138%` vs `mma.sync`)** | **`0.887 TH/W`** | — | **`872.4 TH/s`** |
+| **NVIDIA H100 SXM (80GB HBM3)** | `sm_90a` / 132 | `539.7–544.3 TH/s @ 699 W` | **Native Warpgroup `wgmma` + TMA (`+59%` vs `mma.sync`)** | **`0.778 TH/W`** | — | **`544.3 TH/s`** |
+| **NVIDIA H200 SXM (141GB HBM3e)** | `sm_90a` / 132 | `508.0–535.2 TH/s @ 696 W` | **Native Warpgroup `wgmma` + TMA (`+61%` vs `mma.sync`)** | **`0.769 TH/W`** | — | **`535.2 TH/s`** |
+| **RTX PRO 6000 Blackwell WS** | `sm_120a` / 188 | `510.6 TH/s @ 600 W` | — | `0.90 TH/W` (Server Ed.) | — | **`510.6 TH/s`** |
+| **GeForce RTX 5090** | `sm_120a` / 170 | `465.8 TH/s @ 569 W` | **`376.1 TH/s @ 351 W`** | **`1.142 TH/W`** | **`-52.7%`** | **`469.6 TH/s`** |
+| **NVIDIA H200 NVL (141GB PCIe)** | `sm_90a` / 132 | `421.8–426.3 TH/s @ 597 W` | **Native Warpgroup `wgmma` + TMA (`+44%` vs `mma.sync`)** | `0.713 TH/W` | — | **`426.3 TH/s`** |
+| **NVIDIA H100 NVL (94GB PCIe)** | `sm_90a` / 132 | `303.9–322.0 TH/s @ 399 W` | **Native Warpgroup `wgmma` + TMA** | **`0.806 TH/W`** | — | **`322.0 TH/s`** |
+| **RTX 6000 Ada Generation** | `sm_89` / 142 | `301.4 TH/s @ 300 W` | **`268.4 TH/s @ 260 W`** | **`1.033 TH/W`** | **`-13.3%`** | **`302.9 TH/s`** |
+| **L40S** | `sm_89` / 142 | `310.2 TH/s @ 350 W` | — | `0.887 TH/W` | — | **`312.2 TH/s`** |
+| **GeForce RTX 4090** | `sm_89` / 128 | `288.8–316.5 TH/s @ 349–446 W` | **`272.8 TH/s @ 240 W`** | **`1.229 TH/W`** | **`-50.2%`** | **`323.7 TH/s` (`+5.5%`)** |
+| **RTX PRO 5000 Blackwell** | `sm_120a` / 110 | `278.1 TH/s @ 300 W` | — | `0.927 TH/W` | — | **`278.1 TH/s`** |
+| **GeForce RTX 5080 (32-GPU Fleet)** | `sm_120a` / 84 | `224–232 TH/s @ 320–355 W` | **`198–212 TH/s @ 162–186 W`** | **`1.186 TH/W`** | **`-51.2%`** | **`267.1 TH/s` (`+17.1%`)** |
+| **RTX 5000 Ada Generation** | `sm_89` / 100 | `226.7 TH/s @ 250 W` | **`201.5 TH/s @ 160 W`** | **`1.261 TH/W`** | **`-36.0%`** | **`238.1 TH/s` (`+5.0%`)** |
+| **GeForce RTX 5070 Ti** | `sm_120a` / 70 | `200.4 TH/s @ 263 W` | **`153.9 TH/s @ 118 W`** | **`1.322 TH/W`** | **`-55.1%`** | **`219.3 TH/s` (`+10.8%`)** |
+| **NVIDIA A100 SXM4 / PCIe** | `sm_80` / 108 | `185.5–193.0 TH/s @ 234–252 W` | **In-SMEM `b8a3` Tensor Engine** | `0.766–0.793 TH/W` | — | **`193.0 TH/s`** |
+| **GeForce RTX 4080 SUPER / 4080** | `sm_89` / 80–76 | `190.1–197.9 TH/s @ 269–296 W` | — | `0.708 TH/W` (stock) | — | **`197.9 TH/s`** |
+| **GeForce RTX 4070 Ti SUPER** | `sm_89` / 66 | `167.1 TH/s @ 257 W` | **`136.0 TH/s @ 137 W`** | **`0.992 TH/W`** | **`-46.7%`** | **`174.1 TH/s` (`+4.2%`)** |
+| **GeForce RTX 5070** | `sm_120a` / 48 | `142.0 TH/s @ 228 W` | **`118.7 TH/s @ 105 W`** | **`1.135 TH/W`** | **`-54.0%`** | **`148.4 TH/s` (`+4.5%`)** |
+| **GeForce RTX 4070 SUPER / 4070** | `sm_89` / 56–46 | `117.9–136.1 TH/s @ 189–219 W` | — | `0.626 TH/W` (stock) | — | **`136.9 TH/s`** |
+| **GeForce RTX 3090 / 3080 Ti** | `sm_86` / 82–80 | `117.2–132.8 TH/s @ 245–349 W` | **`111.5 TH/s @ 156 W`** | **`0.714 TH/W`** | **`-53.0%`** | **`135.2 TH/s`** |
+| **GeForce RTX 3080** | `sm_86` / 68 | `112.1 TH/s @ 301 W` | **`93.4 TH/s @ 143 W`** | **`0.655 TH/W`** | **`-55.3%`** | **`121.5 TH/s` (`+10.6%`)** |
+| **GeForce RTX 5060 Ti / 5060** | `sm_120a` / 36–30 | `82.4–101.2 TH/s @ 136–141 W` | **`81.7 TH/s @ 65.8 W`** | **`1.360 TH/W`** | **`-61.0%`** | **`110.0 TH/s` (`+11.6%`)** |
+| **GeForce RTX 3070 Ti / 3070** | `sm_86` / 48–46 | `79.6–85.7 TH/s @ 219–263 W` | **`53.8 TH/s @ 66.8 W`** | **`0.827 TH/W`** | **`-69.6%`** | **`86.3 TH/s` (`+9.7%`)** |
+| **GeForce RTX 3060 Ti / 3060** | `sm_86` / 38–28 | `49.1–63.2 TH/s @ 162–170 W` | **`37.2 TH/s @ 53.0 W`** | **`0.702 TH/W`** | **`-67.3%`** | **`53.9–63.7 TH/s` (`+9.8%`)** |
 
-### Web configurator
+### How `--auto-tune` Works (100% Online While Mining User Shares)
 
-Select a pool region, TLS and optional clock settings, then choose Linux or HiveOS and copy the generated command or flight sheet fields. [Open the configurator](https://powcoins.ai/xenith)
+1. **Zero-Lag Work-Edge Telemetry**: Measures exact per-card Tensor work between hardware batch completions (`Δwork / Δseen`), automatically re-sampling if a devfee window overlaps.
+2. **Per-Die V/F Undervolt & Clock-Stretching Detection**: Sweeps core offsets per card, stopping immediately upon proof error, worker restart, or `H / cclk` IPC degradation, then applies a `25 MHz` 24/7 guardband and grades each wafer (**`S / A / B / C`**).
+3. **Power-Envelope-Conserving Sweep**: High-power curve points are calibrated **one card at a time** while peer GPUs park at low-power clocks (`~165–175 W`), ensuring whole-rig power **never exceeds your normal breaker or PSU envelope** during calibration.
+4. **Dual-Regime Actuator + KKT Multi-GPU Budget Solver**: Seamlessly bridges `< P_min` (`--cclock` lock) and `>= P_min` (`--pl` control), reallocating watts from hot/leaky C-tier slots to cool S-tier Golden dies via Karush-Kuhn-Tucker equal-marginal-slope optimization.
+5. **Instant `< 1 ms` Cache Re-Solve & 24/7 Self-Healing**: Curves are sealed in `/etc/xenith/autotune.json` (`0600`) keyed by `(uuid_digest, pci_bus_id, driver, kernel_edition, mclock)`. Changing `--tune-mode`, `--rig-power-cap`, or electricity/coin prices re-solves in **`< 1 ms`** with zero re-sweeping. Sustained thermal limits or repeated worker faults trigger automatic per-card `-15 MHz` / power annealing without interrupting healthy cards.
 
-### Linux service (systemd)
+---
 
-Replace `<YOUR_PRL_WALLET>` with your public Pearl payout address and `rig01` with a worker name. The installer writes `/etc/xenith/config.json`, then enables and starts `xenith.service`.
+## Quick Start
+
+### 1. Linux One-Line Install (With Intelligent Auto-Tune)
 
 ```sh
 curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash -s -- \
-  --algo pearlhash --url 'tls://hk.pool.peryn.ai:3443' \
-  --url 'singapore.pool.peryn.ai:3333' --user '<YOUR_PRL_WALLET>' --worker 'rig01' --mclock 810
-
-systemctl status xenith --no-pager
-journalctl -u xenith -f
+  --url 'tls://hk.pool.peryn.ai:3443' \
+  --user 'YOUR_PUBLIC_PEARL_ADDRESS' \
+  --worker 'rig01' \
+  --auto-tune
 ```
 
-### Standalone CLI
-
-For a fresh host, download and verify the installer and Linux archive. Install the local archive without a wallet, then start the binary in the foreground. This lets you read pool and share messages directly.
+Common Auto-Tune modes:
 
 ```sh
-sudo bash ./install.sh --archive ./xenith-1.0.1-linux-x86_64.tar.zst
-sudo /opt/xenith/bin/xenith --algo pearlhash \
-  --url 'tls://hk.pool.peryn.ai:3443' --url 'singapore.pool.peryn.ai:3333' \
-  --user '<YOUR_PRL_WALLET>' --worker 'rig01' --pass 'x'
+# 1) Maximum Wall-Plug Efficiency (cuts RTX 5080 power to ~165-185W @ up to 1.186 TH/W)
+xenith -o peryn-hk -u YOUR_PRL_ADDRESS -w rig01 --auto-tune --tune-mode efficiency
+
+# 2) Multi-GPU Breaker / Power-Strip Cap (KKT optimal allocation across 6x GPUs under 1560W)
+xenith -o peryn-hk -u YOUR_PRL_ADDRESS -w rig01 --auto-tune --tune-mode cap --rig-power-cap 1560 --temp-target 83
+
+# 3) Net Daily Profit Maximization (electricity per kWh & daily revenue per TH/s in same currency)
+xenith -o peryn-hk -u YOUR_PRL_ADDRESS -w rig01 --auto-tune --tune-mode profit --elec-price 0.08 --revenue-per-th-day 0.09
+
+# 4) Hardware Capability Probe (read-only, no pool/wallet needed, 0 NVML writes)
+xenith --auto-tune --dry-run
 ```
 
-| Option | Meaning |
-| --- | --- |
-| `--algo pearlhash` | PearlHash algorithm. |
-| `--url` | Primary pool. Repeat in priority order to add a backup. Use `tls://` for an encrypted connection. |
-| `--user` | Public Pearl payout address. |
-| `--worker` | Worker name for this rig. |
-| `--pass` | Pool password, usually `x`. |
-| `--mclock` | Lock memory clock in MHz, where supported. |
-| `--cclock` | Lock core clock in MHz, where supported. |
-| `--coff`, `--moff` | Core and memory clock offsets in MHz (single value or comma-separated per-GPU list; `*` skips a slot). |
-| `--oc-delay` | Delay in seconds before applying clock and power settings after startup. |
-| `--pl` | Board power limit in watts. Clock and power changes require `sudo` / NVIDIA management permissions. |
-| `--reset-oc` | Reset locked clocks, offsets and power limits to saved or driver defaults and exit. |
+### 2. HiveOS Flight Sheet Setup
 
-**RTX 5080 tuning.** Use `--mclock 810 --pl 260 --coff 300` for a 260 W power limit and +300 MHz core offset. An alternative high-clock profile is `--mclock 810 --cclock 2872 --coff 438 --pl 306`. Check stability on your own card.
+In **Flight Sheets → Miner → Custom → Setup Miner Config**:
+- **Miner Name**: `xenith`
+- **Installation URL**: `https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/xenith-1.1.0-hiveos.tar.gz`
+- **Hash algorithm**: `pearlhash`
+- **Wallet and worker template**: `%WAL%.%WORKER_NAME%`
+- **Pool URL**: `tls://hk.pool.peryn.ai:3443` (or select any pool at [powcoins.ai/xenith](https://powcoins.ai/xenith))
+- **Extra config arguments** (choose Auto-Tune or manual per-card OC):
+  ```text
+  --auto-tune --tune-mode cap --rig-power-cap 1560
+  ```
 
-### HiveOS Custom Miner
+---
 
-Select coin `PRL`, choose your wallet, select **Custom** as the miner and open **Setup Miner Config** (or copy the Flight Sheet JSON below and click **Flight Sheets → Import from Clipboard** in HiveOS). Apply the saved flight sheet to your rig.
+## Manual Overclocking, Safety & Fleet Control Flags
 
-| Field | Value |
-| --- | --- |
-| Miner name | `xenith` |
-| Installation URL | `https://dl.powcoins.ai/xenith/v1.0.1/xenith-1.0.1-hiveos.tar.gz` (or GitHub Release URL) |
-| Hash algorithm | `pearlhash` |
-| Wallet and worker template | `%WAL%.%WORKER_NAME%` |
-| Pool URL | `hk.pool.peryn.ai:3333` and `singapore.pool.peryn.ai:3333` (or `tls://hk.pool.peryn.ai:3443` for TLS) |
-| Pass | `x` |
-| Extra config arguments | Use `--mclock 810` on RTX 50 series. For an RTX 5080 at 260 W, use `--mclock 810 --pl 260 --coff 300`. Leave empty for driver defaults. |
+Prefer manual settings? Xenith `v1.1.0` provides full root NVML overclocking with **guaranteed crash/exit stock restoration** (per-PCI-slot journaled recovery):
 
-[Download the importable Flight Sheet JSON](./hiveos/pearl.json)
+| Flag | Description | Example |
+| :--- | :--- | :--- |
+| `--auto-tune` | Enable per-GPU silicon calibration, curve caching & 24/7 thermal/crash self-healing | `--auto-tune` |
+| `--re-tune` | Ignore cached curves in `/etc/xenith/autotune.json` and recalibrate live | `--re-tune` |
+| `--tune-mode` | Optimization objective: `efficiency` (default), `cap`, or `profit` | `--tune-mode cap` |
+| `--rig-power-cap` | Total GPU power budget in Watts for KKT cross-card allocation | `--rig-power-cap 1560` |
+| `--temp-target` | Per-GPU junction temperature target in `°C` (default `83`) | `--temp-target 80` |
+| `--coff` | Core V/F clock offset in MHz (scalar, per-GPU list, or `*` to skip) | `--coff 400,385,370,*` |
+| `--moff` | Memory clock offset in Linux NVML MHz (scalar, per-GPU list, or `*`) | `--moff 0` |
+| `--mclock` / `--lmc` | Lock memory clock in MHz (`810` for RTX 50; `405`/`810` for RTX 40/30) | `--mclock 810` |
+| `--cclock` / `--lgc` | Lock core clock in MHz (scalar, per-GPU list, or `*` to leave unlocked) | `--cclock *,*,*,2715` |
+| `--pl` | Power limit in Watts (auto-clamped to each card's VBIOS `[min, max]`) | `--pl 270,260,250,265` |
+| `--oc-delay` | Delay OC application for N seconds per GPU until DAG/workspace is warm | `--oc-delay 4` |
+| `--reset-oc` | Restore stock clocks, offsets, and default PL on selected GPUs and exit | `sudo xenith --reset-oc` |
+| `--exit-on-error` | Drain shares and exit with deterministic watchdog codes (`70` GPU, `72` stall, `75` missing card) | `--exit-on-error` |
+| `--api-control` | Enable Bearer-authenticated live policy updates (`POST /v1/autotune/recompute`) | `--api-control --api-key @/etc/xenith/control.key` |
 
-```json
-{
-  "name": "PRL_XENITH_CUSTOM",
-  "isFavorite": false,
-  "items": [
-    {
-      "coin": "PRL",
-      "pool_ssl": false,
-      "pool_urls": [
-        "hk.pool.peryn.ai:3333",
-        "singapore.pool.peryn.ai:3333"
-      ],
-      "dpool_ssl": false,
-      "miner": "custom",
-      "miner_alt": "xenith",
-      "miner_config": {
-        "url": "hk.pool.peryn.ai:3333\nsingapore.pool.peryn.ai:3333",
-        "algo": "pearlhash",
-        "pass": "x",
-        "miner": "xenith",
-        "template": "%WAL%.%WORKER_NAME%",
-        "install_url": "https://dl.powcoins.ai/xenith/v1.0.1/xenith-1.0.1-hiveos.tar.gz",
-        "user_config": "--mclock 810"
-      },
-      "pool_geo": []
-    }
-  ]
-}
+---
+
+## Downloads & Checksums (`v1.1.0`)
+
+| Asset | URL | SHA-256 |
+| :--- | :--- | :--- |
+| **Linux x86-64 Archive** | [`xenith-1.1.0-linux-x86_64.tar.zst`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/xenith-1.1.0-linux-x86_64.tar.zst) | [`SHA-256`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/xenith-1.1.0-linux-x86_64.tar.zst.sha256) |
+| **HiveOS Custom Miner** | [`xenith-1.1.0-hiveos.tar.gz`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/xenith-1.1.0-hiveos.tar.gz) | [`SHA-256`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/xenith-1.1.0-hiveos.tar.gz.sha256) |
+| **One-Line / Offline Installer** | [`install.sh`](https://powcoins.ai/xenith/install.sh) · [`GitHub Mirror`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/install.sh) | Verified pinned archive digest |
+
+```text
+c0cc9c4b445c09b1c6243808ba48d0ede8c68f466d2d27c36a061796ba75878c  xenith-1.1.0-linux-x86_64.tar.zst
+15808753199e6c686f66cb24350e51206f1d71472c61e3cd6ba4fd049704fdf5  xenith-1.1.0-hiveos.tar.gz
+46cb53ece034cc716753d63a36d89638db93001239e3480e4410a8a37de8ef0d  install.sh
 ```
 
-### Upgrade an existing Linux service
+### Supported Architectures
+- **NVIDIA Blackwell Datacenter (`sm_100a`)**: NVIDIA B200 (`872.4 TH/s` via native 5th-Gen `tcgen05.mma` + `256 KB` TMEM ping-pong + TMA)
+- **NVIDIA Hopper Datacenter (`sm_90a`)**: NVIDIA H200 SXM (`535.2 TH/s`), H100 SXM (`544.3 TH/s`), H200 NVL (`426.3 TH/s`), H100 NVL (`322.0 TH/s`) via native Warpgroup `wgmma.mma_async` + TMA
+- **NVIDIA Ampere Datacenter (`sm_80`)**: NVIDIA A100 SXM4 (`193.0 TH/s`), A100 PCIe (`185.5 TH/s`)
+- **NVIDIA Blackwell Consumer & WS (`sm_120a`)**: GeForce RTX 5090, RTX 5080, RTX 5070 Ti, RTX 5070, RTX 5060 Ti, RTX 5060, RTX PRO 6000 / 5000 Blackwell (driver `580+` / `595+`)
+- **NVIDIA Ada Lovelace (`sm_89`)**: GeForce RTX 4090 / 4090 D, RTX 4080 SUPER / 4080, RTX 4070 Ti SUPER / 4070 SUPER / 4070 / 4060, RTX 6000 Ada, RTX 5000 Ada, L40S, L40
+- **NVIDIA Ampere (`sm_86`)**: GeForce RTX 3090 Ti / 3090, RTX 3080 Ti / 3080, RTX 3070 Ti / 3070, RTX 3060 Ti / 3060, A40, RTX A6000 / A5000 / A4000
 
-Run the installer again without `--user` to keep the existing configuration and restart the service.
+---
+
+## Xenith v1.1.0 中文完整指南（按卡体质智能寻优 + 数据中心原生加速）
+
+**Xenith** 是覆盖 NVIDIA **B200 / H200 / H100 / A100 数据中心专业卡**与 **RTX 30 / 40 / 50 消费及工作站全系**的 **Pearl (`PRL` / `PearlHash`)** 高能效 Linux 与 HiveOS 矿工。`v1.1.0` 全新搭载 **逐卡硅片体质智能寻优引擎（`--auto-tune`）**，同时为 `B200`（第 5 代 `tcgen05` + `256 KB` TMEM 异步乒乓，单卡实测 **`872.4 TH/s`**）与 `H100 / H200`（原生 Warpgroup `wgmma` + TMA 异步双流，单卡实测 **`535.2–544.3 TH/s`**）提供专属满血 Tensor 内核！
+
+### 为什么要「一卡一策」智能调优？（32 张 RTX 5080 真机实测数据）
+
+即便是同一批次、同型号的显卡，晶圆体质（Silicon Lottery）与机箱槽位散热也存在巨大差异。我们在 **6 台生产矿机共 32 张 RTX 5080** 上的全样本实测揭示：
+1. **同频漏电差距高达 `40.2 W`**：同样锁在 `2,250 MHz` 核心 + `810 MHz` 显存，**S 级极品大雕**仅耗电 **`160.3 W`（`1.180 TH/W`）**，而 **C 级高漏电卡**耗电高达 **`200.5 W`（`0.956 TH/W`）**。
+2. **统一超频既伤雷卡又埋没大雕**：弱体质卡在 `+350 MHz` 以上会出现**隐性频率拉伸（面板频率虚涨、真实算力倒退 `-5.5 TH/s`）**；而低温大雕卡可稳定工作在 `+395 ~ +415 MHz`，且在 **`305–309 W` 就已跑满 `3,082 MHz` 频率上限（`265.8 TH/s`）**——盲拉 `360 W` 只会多费 **`50+ W`** 无效电耗与发热。
+3. **开启 `--auto-tune` 后的真实实测收益**：
+   - **极致省电模式（`--auto-tune --tune-mode efficiency`）**：自动突破 5080 VBIOS 的 `250 W` 功耗墙下限，将单卡功耗从默认 `320~355 W` **直降至 `162–186 W`（功耗暴降 `45% ~ 52%`！）**，单瓦能效飙升至 **`1.14 ~ 1.186 TH/W`（提升 `+65%`）**，核心温度仅 **`48–59°C`**！
+   - **整机限功最大化模式（`--auto-tune --tune-mode cap --rig-power-cap 1560`）**：在 32 张 RTX 5080 集群上，通过逐卡定制最佳频偏 + **KKT 等边际斜率跨卡功率分配**（自动从高温高漏电槽位抽走 `10~15 W` 补给低温大雕卡），在**总功耗反降 `5.5 W`** 的前提下，全群算力较统一手动甜点参数**净增 `+177.4 TH/s`（较零偏移提升 `+580+ TH/s`，相当于凭空多赚 0.73 张 RTX 5080！）**，且彻底消灭 `88°C` 高温撞墙降频！
+   - **动态币价/电价净利模式（`--auto-tune --tune-mode profit`）**：曲线一次标定永久缓存至 `/etc/xenith/autotune.json`，后续电价或币价变动时 **`< 1 毫秒`** 闭式重算最佳瓦数（支持 `POST /v1/autotune/recompute` 在线毫秒级热切换），无需重新跑测试。
+
+### Ubuntu 一键安装与自动寻优启动
+
+将 `YOUR_PUBLIC_PEARL_ADDRESS` 替换为你的 Pearl 收款地址即可一键核验 SHA-256 并启用自动寻优：
 
 ```sh
-curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
+curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash -s -- \
+  --url 'tls://hk.pool.peryn.ai:3443' \
+  --user 'YOUR_PUBLIC_PEARL_ADDRESS' \
+  --worker 'rig01' \
+  --auto-tune --tune-mode cap --rig-power-cap 1560
 ```
 
-## Platforms and developer fee
-
-Xenith supports NVIDIA Ampere, Ada Lovelace and Blackwell GPUs on x86-64 Ubuntu 20.04, 22.04 and 24.04 LTS, and ships as a HiveOS Custom Miner. Use an NVIDIA driver compatible with your GPU and the bundled CUDA runtime. The supported host baseline is glibc 2.31. The highest glibc symbol version required by the bundled ELF binaries is 2.30.
-
-**0.5% Launch Developer Fee.** The current launch developer fee is 0.5% (capped at a standard maximum of 1.0%). Pool fees are set separately by each pool.
-
-## Engineering features
-
-- **Mixed-GPU rigs.** Xenith detects each supported card and selects its kernel and workload size at startup.
-- **Self-contained runtime.** The installer includes a decoder and the release supplies its own runtime. You can install it without setting up Python, Docker, zstd or the CUDA Toolkit.
-- **Component integrity.** At startup, the launcher verifies the Ed25519-signed inventory and checks the covered components. A failed integrity check stops the launch with exit code `78`.
-- **Memory clock and power limit.** Apply the settings in one command. When Xenith stops normally via Ctrl+C or the service manager, it resets the clocks it controls to the driver defaults.
-
-## Peryn benchmarks
-
-Net user hashrate is the share work Peryn credited to the user divided by elapsed time. It already reflects the miner’s developer fee. Net board efficiency divides the same work by measured GPU board energy. In Pearl’s units, 1 TH/s represents 10¹² multiply–accumulate operations per second.
-
-For the RTX 5090 (500 W) and RTX 4090 (450 W), miners ran on the same physical card in eight mirrored windows per GPU, using the driver’s default P2 memory clock. Each miner ran for two windows per GPU, totaling 1,380 seconds. For the RTX 5080 (260 W, memory locked at 810 MHz), four miners rotated across four cards at Peryn HK over four 50-minute rounds, giving each miner about 200 minutes across all four cards.
-
-The four-card RTX 5080 test ran on Xenith’s Blackwell `sm_120a` scanning kernel.
-
-| GPU | Miner | Developer fee | Net user hashrate (TH/s) | Net board efficiency (TH/W) |
-| --- | --- | --- | --- | --- |
-| RTX 5090 | `Xenith` | 0.5% | 443.8 | 0.894 |
-| RTX 5090 | `OneZ***Miner 1.8.7` | 1% | 382.2 | 0.764 |
-| RTX 5090 | `Pe*kMiner 2.22.3` | 2% | 427.6 | 0.855 |
-| RTX 5090 | `B*Miner 100.90` | 2% | 329.9 | 0.660 |
-| RTX 4090 | `Xenith` | 0.5% | 365.5 | 0.880 |
-| RTX 4090 | `OneZ***Miner 1.8.7` | 1% | 365.5 | 0.813 |
-| RTX 4090 | `Pe*kMiner 2.22.3` | 2% | 352.5 | 0.785 |
-| RTX 4090 | `B*Miner 100.90` | 2% | 339.4 | 0.755 |
-| RTX 5080 | `Xenith` | 0.5% | 227.8 | 0.884 |
-| RTX 5080 | `OneZ***Miner 1.8.7` | 1% | 205.7 | 0.800 |
-| RTX 5080 | `Pe*kMiner 2.22.1` | 2% | 201.9 | 0.785 |
-| RTX 5080 | `B*Miner 100.90` | 2% | 198.9 | 0.771 |
-
-- **RTX 5090.** Xenith ranked first on both measures in these windows. Compared with `OneZ***Miner`, net hashrate was 16.1% higher and net board efficiency was 17.0% higher.
-- **RTX 4090.** Xenith and `OneZ***Miner` tied at 365.5 TH/s to one decimal place. Xenith averaged 415.5 W against 449.4 W, a reduction of 33.9 W. Its board efficiency ranked first, 8.2% higher.
-- **RTX 5080.** In the comparison shown, Xenith ranked first on both measures, 10.8% ahead of `OneZ***Miner` in net hashrate and 10.5% in net board efficiency.
-
-Each chart uses a separate zoomed axis for each GPU. The ≈ mark indicates a truncated scale.
-
-![Net user hashrate by GPU](./assets/benchmark-hashrate.png)
-
-![Net board efficiency by GPU](./assets/benchmark-efficiency.png)
-
-## Pool endpoints
-
-The table lists regional connection templates. The last column identifies the transport seen in a physical-GPU accepted-share run. The benchmark measurements on the RTX 5090 and RTX 4090 used Peryn TLS. The other observations come from qualification runs of the mining engine.
-
-| Pool | Regional host | TCP port | TLS port | Observed acceptance |
-| --- | --- | --- | --- | --- |
-| [Peryn](https://peryn.ai/mine) | `hk.pool.peryn.ai` | 3333 | 3443 | TCP, TLS |
-| [Kryptex](https://pool.kryptex.com/en/prl) | `prl-hk.kryptex.network` | 7048 | 8048 | TLS |
-| [LuckyPool](https://pearl.luckypool.io/how-to-mine) | `pearl-hk.luckypool.io` | 3360 | 3360 | TCP |
-| [HeroMiners](https://pearl.herominers.com/how-to-mine-pearl-prl/) | `hk.pearl.herominers.com` | 1200 | 1200 | TLS |
-| [Pearl Fortune](https://github.com/pearlfortune/pearl-miner/blob/main/README.md) | `global.pearlfortune.org` | 8888 | Unconfirmed | TCP |
-| [2Miners](https://prl.2miners.com/help) | `asia-prl.2miners.com` | 1818 | 11818 | TCP |
-
-## Multi-GPU operation and GPU OS
-
-In continuous six-GPU rig verification across 1,441 telemetry samples (5-second intervals), workers recorded 0 restarts, NVIDIA logged 0 Xid errors, and peak swap usage for the miner service remained 0 MiB.
-
-After enrolling rigs with the [GPU OS](https://powcoins.ai/xenith) management agent, the fleet console is available from desktop and mobile browsers. Monitor rigs remotely, switch a group of workers to another pool, or inspect and tune an individual card in the 3D view. The console estimates net earnings from pool output, coin prices, measured or estimated power draw, and your electricity rate. Learn more at [powcoins.ai/xenith](https://powcoins.ai/xenith).
-
-## Reporting problems
-
-Please include your OS and kernel version, GPU model(s) and NVIDIA driver version, pool endpoint, `xenith --dry-run` routing output (if applicable), and the first ~40 lines of `/var/log/xenith/miner.log` (or `/var/log/miner/custom/xenith.log` on HiveOS).
-
-## License and third-party notices
-
-Xenith is a proprietary commercial binary release. The distribution terms and the licenses for bundled components are available in [LICENSE](./LICENSE) and [Third-party notices](./THIRD_PARTY_NOTICES.md).
+- **首发优惠费率**：Pearl 区块高度 `< 180,000` 期间开发费仅 **`0.5%`**，高度 `>= 180,000` 起为 **`1.0%`**。
+- **HiveOS 用户**：在飞行表自定义矿工粘贴上方 `xenith-1.1.0-hiveos.tar.gz` 链接，Extra Config 填入 `--auto-tune --tune-mode efficiency`（极致省电）或 `--auto-tune --tune-mode cap --rig-power-cap 1560`（按整机插座安全功率压榨最高算力），也可前往 [powcoins.ai/xenith](https://powcoins.ai/xenith) 一键生成全部主流矿池配置。

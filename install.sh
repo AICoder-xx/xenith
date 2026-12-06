@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Xenith 1.0.1 Linux installer
+# Xenith 1.1.0 Linux installer
 set -euo pipefail
-release=xenith-1.0.1-linux-x86_64.tar.zst
-base=${XENITH_BASE_URL:-https://dl.powcoins.ai/xenith/v1.0.1}
+release=xenith-1.1.0-linux-x86_64.tar.zst
+base=${XENITH_BASE_URL:-https://dl.powcoins.ai/xenith/v1.1.0}
 url=${XENITH_DOWNLOAD_URL:-"$base/$release"}
-digest=${XENITH_SHA256:-9fa1bfe42d3075c37ae00cb73a9e1cb980d64bcb7cfc33315c99c97e8af2e8d6}
+digest=${XENITH_SHA256:-c0cc9c4b445c09b1c6243808ba48d0ede8c68f466d2d27c36a061796ba75878c}
 dest=/opt/xenith
 conf=/etc/xenith
 logdir=/var/log/xenith
@@ -15,13 +15,20 @@ fail() { printf '[Xenith] %s\n' "$*" >&2; exit 1; }
 pools=()
 wallet='' worker='' password=x devices=auto port=4068 insecure=false
 mclock='' cclock='' pl='' coff='' moff='' oc_delay='' hashrate_avg='' exit_on_error=false archive='' foreground=false uninstall=false
+auto_tune=false re_tune=false api_control=false tune_stock_clocks=false preserve_external_clocks=false
+tune_profile='' tune_mode='' rig_power_cap='' temp_target='' elec_price='' revenue_per_th_day='' slot_overhead_w='' psu_efficiency='' api_key=''
 while (($#)); do
   case "$1" in
+    --auto-tune) auto_tune=true; shift; continue ;;
+    --tune-stock-clocks) tune_stock_clocks=true; shift; continue ;;
+    --preserve-external-clocks) preserve_external_clocks=true; shift; continue ;;
+    --re-tune) auto_tune=true; re_tune=true; shift; continue ;;
+    --api-control) api_control=true; shift; continue ;;
     --exit-on-error) exit_on_error=true; shift; continue ;;
     --tls-insecure) insecure=true; shift; continue ;;
     --foreground) foreground=true; shift; continue ;;
     --uninstall) uninstall=true; shift; continue ;;
-    -o|--pool|--url|-u|--user|--wallet|-w|--worker|-p|--pass|--password|-d|--devices|--mclock|--lmc|--cclock|--lgc|--pl|--coff|--moff|--oc-delay|--hashrate-avg|--api-port|--archive|-a|--algo)
+    -o|--pool|--url|-u|--user|--wallet|-w|--worker|-p|--pass|--password|-d|--devices|--mclock|--lmc|--cclock|--lgc|--pl|--coff|--moff|--oc-delay|--hashrate-avg|--api-port|--archive|--tune-mode|--tune-profile|--rig-power-cap|--temp-target|--elec-price|--revenue-per-th-day|--slot-overhead-w|--psu-efficiency|--api-key|-a|--algo)
       (($# >= 2)) || fail "$1 requires a value" ;;
     *) fail "Unknown option (see release usage)" ;;
   esac
@@ -39,11 +46,17 @@ while (($#)); do
     --oc-delay) oc_delay=$2 ;;
     --hashrate-avg) hashrate_avg=$2 ;;
     --api-port) port=$2 ;;
+    --tune-mode|--tune-profile|--api-key)
+      key=${1#--}; printf -v "${key//-/_}" '%s' "$2" ;;
+    --rig-power-cap|--temp-target|--elec-price|--revenue-per-th-day|--slot-overhead-w|--psu-efficiency)
+      [[ $2 =~ ^(0|[1-9][0-9]*)([.][0-9]+)?([eE][+-]?[0-9]+)?$ ]] || fail "$1 requires a nonnegative number"
+      key=${1#--}; printf -v "${key//-/_}" '%s' "$2" ;;
     --archive) archive=$2 ;;
     -a|--algo) [[ $2 == pearlhash ]] || fail 'Unsupported algorithm' ;;
   esac
   shift 2
 done
+if "$tune_stock_clocks" && "$preserve_external_clocks"; then fail 'Conflicting clock restoration policies'; fi
 
 [[ $EUID == 0 ]] || fail 'Run with sudo'
 [[ $port =~ ^[0-9]{1,5}$ ]] && ((10#$port >= 1 && 10#$port <= 65535)) || fail 'API port must be 1..65535'
@@ -140,12 +153,13 @@ if [[ -n $archive ]]; then
   archive=$(realpath -e -- "$archive")
 else
   archive=$stage/$release
+  gh_fallback="https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/$release"
   if command -v curl >/dev/null; then
-    curl -fL --retry 3 --connect-timeout 15 -o "$archive" -- "$url"
+    curl -fL --retry 2 --connect-timeout 10 -o "$archive" -- "$url" || curl -fL --retry 3 --connect-timeout 15 -o "$archive" -- "$gh_fallback"
   elif command -v wget >/dev/null; then
-    wget -q -O "$archive" -- "$url"
+    wget -q -O "$archive" -- "$url" || wget -q -O "$archive" -- "$gh_fallback"
   elif [[ -x /usr/lib/apt/apt-helper ]]; then
-    /usr/lib/apt/apt-helper download-file "$url" "$archive" "SHA256:$digest"
+    /usr/lib/apt/apt-helper download-file "$url" "$archive" "SHA256:$digest" || /usr/lib/apt/apt-helper download-file "$gh_fallback" "$archive" "SHA256:$digest"
   else
     fail 'Pass --archive with the downloaded Linux package'
   fi
@@ -13315,6 +13329,15 @@ if [[ -n $wallet ]]; then
       case "$key" in worker|mclock|cclock|pl|coff|moff|oc_delay|hashrate_avg) [[ -n ${!key} ]] || continue ;; esac
       printf ',"%s":' "$key"
       json_string "${!key}"
+    done
+    for key in auto_tune re_tune api_control tune_stock_clocks preserve_external_clocks; do
+      if "${!key}"; then printf ',"%s":true' "$key"; fi
+    done
+    for key in tune_profile tune_mode api_key; do
+      if [[ -n ${!key} ]]; then printf ',"%s":' "$key"; json_string "${!key}"; fi
+    done
+    for key in rig_power_cap temp_target elec_price revenue_per_th_day slot_overhead_w psu_efficiency; do
+      if [[ -n ${!key} ]]; then printf ',"%s":%s' "$key" "${!key}"; fi
     done
     printf '}\n'
   )
