@@ -1,0 +1,18 @@
+{
+  "name": "Xenith v1.1.1 Pearl (PRL) Miner",
+  "imageName": "ghcr.io/aicoder-xx/xenith:1.1.1",
+  "containerDiskInGb": 8,
+  "volumeInGb": 0,
+  "ports": "4068/http",
+  "env": [
+    { "key": "NVIDIA_DRIVER_CAPABILITIES", "value": "compute,utility" },
+    { "key": "WALLET", "value": "<YOUR_PRL_WALLET>" },
+    { "key": "WORKER", "value": "auto" },
+    { "key": "POOL", "value": "tls://hk.pool.peryn.ai:3443" },
+    { "key": "BACKUP_POOL", "value": "singapore.pool.peryn.ai:3333" },
+    { "key": "AUTO_TUNE", "value": "1" },
+    { "key": "TUNE_MODE", "value": "efficiency" },
+    { "key": "TEMP_TARGET", "value": "83" },
+    { "key": "MEM_TEMP_TARGET", "value": "95" }
+  ]
+}

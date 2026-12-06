@@ -1,0 +1,19 @@
+{
+  "image": "ghcr.io/aicoder-xx/xenith:1.1.1",
+  "ports": {
+    "4068": "http"
+  },
+  "env": {
+    "NVIDIA_VISIBLE_DEVICES": "all",
+    "NVIDIA_DRIVER_CAPABILITIES": "compute,utility",
+    "WALLET": "<YOUR_PRL_WALLET>",
+    "WORKER": "auto",
+    "POOL": "tls://hk.pool.peryn.ai:3443",
+    "BACKUP_POOL": "singapore.pool.peryn.ai:3333",
+    "AUTO_TUNE": "1",
+    "TUNE_MODE": "efficiency",
+    "TEMP_TARGET": "83",
+    "MEM_TEMP_TARGET": "95"
+  },
+  "command": "/usr/local/bin/docker-entrypoint.sh"
+}

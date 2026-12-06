@@ -1,41 +1,46 @@
 [English](./README.md) | [繁體中文](./README.zh-TW.md) | [日本語](./README.ja.md) | [한국어](./README.ko.md)
 
-# Xenith v1.1.0
+# Xenith v1.1.1
 
-![NVIDIA CUDA](https://img.shields.io/badge/GPU-NVIDIA%20CUDA-24648b) ![Linux x86-64](https://img.shields.io/badge/Linux-x86__64-24648b) ![HiveOS Custom Miner](https://img.shields.io/badge/HiveOS-Custom%20Miner-24648b) ![Auto-Tune](https://img.shields.io/badge/Per--Die%20Auto--Tune-S%2FA%2FB%2FC%20Silicon%20Grading-10b981)
+![NVIDIA CUDA](https://img.shields.io/badge/GPU-NVIDIA%20CUDA-24648b) ![Linux x86-64](https://img.shields.io/badge/Linux-x86__64-24648b) ![HiveOS Custom Miner](https://img.shields.io/badge/HiveOS-Custom%20Miner-24648b) ![Docker GHCR](https://img.shields.io/badge/Docker-ghcr.io%2Faicoder--xx%2Fxenith-0ea5e9) ![Auto-Tune](https://img.shields.io/badge/Per--Die%20Auto--Tune-S%2FA%2FB%2FC%20Silicon%20Grading-10b981)
 
-針對 **Pearl（`PRL` / `pearlhash`）** 打造的高能效 NVIDIA CUDA Tensor 挖礦軟體，全面支援 **B200 / H200 / H100 / A100 資料中心加速卡**與 **GeForce RTX 50 / 40 / 30 全系列顯示卡**。
+針對 **Pearl（`PRL` / `pearlhash`）** 打造的高能效 Linux `x86_64`、HiveOS 與 Docker NVIDIA CUDA Tensor 挖礦軟體，全面支援 **B200 / H200 / H100 / A100 資料中心加速卡**與 **GeForce RTX 50 / 40 / 30 全系列顯示卡**。
 
-## v1.1.0 版本重點
+## v1.1.1 版本重點
 
-- **新增：逐卡晶圓體質智慧尋優引擎（`--auto-tune`）** —— 在不中斷真實礦池份額提交的前提下，線上建立每張顯示卡的 CMOS 漏電曲線、安全降壓超頻頻偏與隱性時脈拉伸（Clock Stretching）邊界，自動完成 `S / A / B / C` 晶圓體質分級（預留 `25 MHz` 全天候安全裕度）：
-  - **極致省電模式（`--tune-mode efficiency`，功耗降低 `45%–52%`）**：透過核心鎖頻與頻偏雙區間協同控制，突破 RTX 5080 VBIOS 的 `250 W` 功耗限制下限，以 **`162–186 W`（核心溫度 `48–59°C`）** 達成最高 **`1.186 TH/W`** 板卡淨能效（較預設提升 `+65%`）。
-  - **整機功耗上限最大化模式（`--tune-mode cap`，32 卡叢集淨增 `+177.4 TH/s`）**：採用 Karush-Kuhn-Tucker（KKT）等邊際斜率配置演算法（`--rig-power-cap`），自動從高溫高漏電插槽移轉功率至低溫 S 級體質卡。於 `32 × RTX 5080` 生產叢集實測中，總功耗較統一 `260 W` 反降 `5.5 W`（`8,304.5 W`），總算力達 **`7,714 TH/s`**（較統一甜點超頻淨增 **`+177.4 TH/s`**、較預設時脈增加 `+580+ TH/s`，相當於免費多出 **0.73 張 RTX 5080**），且全程 `0` 張卡觸發 `88°C` 降頻。
-  - **每日淨利最大化模式（`--tune-mode profit`，自動裁切 `Vmax` 無效功耗區）**：自動辨識每張卡達到 VBIOS 升頻上限的飽和瓦數（S 級 RTX 5080 於 `305–309 W` 即跑滿 `265.8 TH/s`，避免設為 `360 W` 白白浪費 `+51 W`），並將曲線持久化於 `/etc/xenith/autotune.json`（權限 `0600`）。後續電價或幣價變動時，可在 **`< 0.06 ms`** 內完成重算（支援 `--api-control` 透過 Bearer 驗證呼叫 `POST /v1/autotune/recompute` 即時熱切換）。
-  - **守恆總功耗掃描與全天候自癒**：高功耗點採「單卡逐一標定、其餘卡停靠低功耗檔（`~165–175 W`）」策略，確保掃描期間整機功耗絕不超出日常插座上限；長時間運作遇過熱或重複故障會自動對單卡退火降頻，不中斷其他正常顯示卡。
-- **新增：資料中心原生 Tensor Core 引擎（`B200 sm_100a`、`H200 / H100 sm_90a`、`A100 sm_80`）**：
-  - **NVIDIA B200（180GB HBM3e）**：啟用第 5 代 `tcgen05.mma` + `256 KB` TMEM 雙緩衝乒乓 + 3 階硬體 TMA 管線，單卡實測達 **`872.4 TH/s @ 984 W`（`0.887 TH/W`）**，較舊版 `mma.sync` 暴增 **`+138.3%`**。
-  - **NVIDIA H100 與 H200（`sm_90a`）**：啟用原生 Warpgroup `wgmma.mma_async` + TMA 非同步雙流引擎，**H100 SXM** 達 **`544.3 TH/s`**（`+58.9%`）、**H200 SXM** 達 **`535.2 TH/s`**（`+60.9%`）、**H200 NVL** 達 **`426.3 TH/s`**（`+43.9%`）、**H100 NVL** 達 **`322.0 TH/s`**（`0.806 TH/W`）。
-  - **NVIDIA A100（`sm_80`）**：實測 **A100 SXM4** 達 **`193.0 TH/s`**、**A100 PCIe** 達 **`185.5 TH/s`**。
-- **完整保留並強化商用執行環境與 NVML 崩潰復原**：涵蓋逐卡 NVML 偏移與鎖頻（`--coff`、`--moff`、`--mclock`、`--cclock`、`--pl`、`--oc-delay`、`--reset-oc`）、異常退出依 PCI 插槽自動還原、長穩 `0` `SIGPIPE` 重設、`--exit-on-error` 確定性結束碼（`70` / `72` / `75`）與啟動 Ed25519 簽章完整性驗證（`78`）。
+- **新增：官方 GHCR Docker 映像檔（`ghcr.io/aicoder-xx/xenith:1.1.1`）與 Vast.ai / RunPod / Clore 一鍵雲算力範本**：
+  - 內建 `tini` 行程管理、`/opt/xenith` 獨立簽章執行環境與 HTTP 健康檢查（`127.0.0.1:4068`），於裸機 Docker 或租用雲端 GPU 節點拉取即挖。
+  - **共享宿主機收款地址防洩漏**：啟動時透過 `--wallet-stdin` 匯入錢包並立即清除環境變數，確保多租戶雲端節點上的 `ps aux` 與 `/proc/<pid>/cmdline` 絕不暴露收款地址。
+  - **自動識別雲平台礦機名稱與匯入範本**：設為 `WORKER=auto` 時自動讀取 `VAST_CONTAINERLABEL`、`RUNPOD_POD_ID` 或 `CLORE_ORDER_ID` 產生礦機名稱；一鍵範本位於 [`./docker/templates/`](./docker/templates/)。
+- **新增：常駐程序內 NVML 取代 `nvidia-smi` 子程序輪詢 + GDDR6X / GDDR7 記憶體結溫保護（`--mem-temp-target`）**：
+  - 全面將 GPU 探索、鎖頻守護與背景巡檢改為程序內常駐 NVML 呼叫，徹底消除單張顯示卡掉線或轉接卡異常時的 `nvidia-smi` 阻塞風險。
+  - 精準讀取 64 位元 `NVML_FI_DEV_MEMORY_TEMP` 記憶體結溫、匯出 HiveOS `mtemp` 指標，並將記憶體溫度上限（`--mem-temp-target`，預設 `95°C`）納入 `--auto-tune` 標定與 7×24h 過熱自動退火保護。
+- **新增：TUI 終端面板直接顯示 `POOL HR (1h / 6h / 24h)` 池端實收算力**：
+  - 於終端監控面板即時顯示 `1h / 6h / 24h` 池端記入淨算力、`Pool/Local` 實收轉換率與核心／記憶體峰值溫度。
+- **新增：提交前 `<180x` 壓縮膨脹比自檢 + Pearl `certificate-v4`（PIP-3 FP8）原生 Tensor Core 儲備**：
+  - 每次提交份額前自動執行無損解壓往返校驗與 `<180x` 壓縮膨脹比防護（自動依 `zstd -> gzip -> none` 降級），避免稀疏證明觸發礦池解壓防護拒收。
+  - 預先封裝 `sm_89`（RTX 40 / Ada）、`sm_90a`（H100 / H200）、`sm_100a`（B200）與 `sm_120a`（RTX 50）原生 FP8（`E4M3FN`）Tensor Core 核心，支援 `--fp8-v4-selftest` 位元級自檢與 `--enable-cert-v4` 無縫切換。
+- **完整涵蓋 `v1.1.0` 逐卡晶圓體質智慧尋優（`--auto-tune`）與資料中心原生 Tensor Core 引擎**：
+  - **`--auto-tune`（`S / A / B / C` 體質分級）**：`efficiency` 模式於 RTX 5080 省電 **`45%–52%`**（`162–186 W`、最高 **`1.186 TH/W`**）；`cap` 模式以 KKT 配置使 `32 × RTX 5080` 叢集淨增 **`+177.4 TH/s`**（`7,714 TH/s @ 8,304.5 W`）；`profit` 模式自動裁切 `Vmax` 無效功耗區（`< 0.06 ms` 即時重算）。
+  - **資料中心加速卡實測**：**NVIDIA B200** 達 **`872.4 TH/s @ 984 W`**（`+138.3%`）、**H100 SXM `544.3 TH/s`**、**H200 SXM `535.2 TH/s`**、**H200 NVL `426.3 TH/s`**、**H100 NVL `322.0 TH/s`**、**A100 SXM4 `193.0 TH/s`**。
 
 ## 下載與 SHA-256 校驗
 
 兩個官方下載管道提供完全相同的簽章檔案，兩種壓縮套件均另附校驗檔。
 
-[發行頁面與設定工具](https://powcoins.ai/xenith) · [GitHub v1.1.0 發行版](https://github.com/AICoder-xx/xenith/releases/tag/v1.1.0) · [校驗清單](./SHA256SUMS.txt)
+[發行頁面與設定工具](https://powcoins.ai/xenith) · [GitHub v1.1.1 發行版](https://github.com/AICoder-xx/xenith/releases/tag/v1.1.1) · [校驗清單](./SHA256SUMS.txt)
 
 | 檔案 | POWCOINS 鏡像站 | GitHub 發行版 |
 | --- | --- | --- |
-| `xenith-1.1.0-linux-x86_64.tar.zst` | [下載](https://dl.powcoins.ai/xenith/v1.1.0/xenith-1.1.0-linux-x86_64.tar.zst) · [校驗檔](https://dl.powcoins.ai/xenith/v1.1.0/xenith-1.1.0-linux-x86_64.tar.zst.sha256) | [下載](https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/xenith-1.1.0-linux-x86_64.tar.zst) · [校驗檔](https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/xenith-1.1.0-linux-x86_64.tar.zst.sha256) |
-| `xenith-1.1.0-hiveos.tar.gz` | [下載](https://dl.powcoins.ai/xenith/v1.1.0/xenith-1.1.0-hiveos.tar.gz) · [校驗檔](https://dl.powcoins.ai/xenith/v1.1.0/xenith-1.1.0-hiveos.tar.gz.sha256) | [下載](https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/xenith-1.1.0-hiveos.tar.gz) · [校驗檔](https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/xenith-1.1.0-hiveos.tar.gz.sha256) |
-| `install.sh` | [下載](https://powcoins.ai/xenith/install.sh) | [下載](https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/install.sh) |
+| `xenith-1.1.1-linux-x86_64.tar.zst` | [下載](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst) · [校驗檔](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst.sha256) | [下載](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst) · [校驗檔](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst.sha256) |
+| `xenith-1.1.1-hiveos.tar.gz` | [下載](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz) · [校驗檔](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz.sha256) | [下載](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-hiveos.tar.gz) · [校驗檔](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-hiveos.tar.gz.sha256) |
+| `install.sh` | [下載](https://powcoins.ai/xenith/install.sh) | [下載](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/install.sh) |
 
 | 檔案 | 大小 | SHA-256 |
 | --- | --- | --- |
-| `xenith-1.1.0-linux-x86_64.tar.zst` | 174.0 MiB | `c0cc9c4b445c09b1c6243808ba48d0ede8c68f466d2d27c36a061796ba75878c` |
-| `xenith-1.1.0-hiveos.tar.gz` | 196.4 MiB | `15808753199e6c686f66cb24350e51206f1d71472c61e3cd6ba4fd049704fdf5` |
-| `install.sh` | 999.7 KiB | `46cb53ece034cc716753d63a36d89638db93001239e3480e4410a8a37de8ef0d` |
+| `xenith-1.1.1-linux-x86_64.tar.zst` | 175.2 MiB | `7f034868629d91c90314ad73fb6c7d8746d0b2820279719e18659def5490d7e3` |
+| `xenith-1.1.1-hiveos.tar.gz` | 197.6 MiB | `48d2bab94727735292c15bfae03b8dcba9316c41be1b44b624e6b99f7af215a2` |
+| `install.sh` | 999.7 KiB | `ef84f1eb1b8215e349a16b3285991fe631b9480187570fb000b3718e9e86e6da` |
 
 將三個檔案與儲存庫的校驗清單放在同一個目錄，執行下列指令：
 
@@ -47,7 +52,7 @@ sha256sum -c SHA256SUMS.txt
 
 於真實 Stratum 礦池環境（`PearlHash` / `K = 65,536`）跨 **38 款 NVIDIA 型號、共 118 張實體顯示卡**實測：
 
-| 顯示卡型號 | 架構 / SM 數 | 預設基線 | `--auto-tune` / 原生 Tensor 引擎 | 最佳板卡能效 | 最大省電幅度 | 峰值算力（`v1.1.0`） |
+| 顯示卡型號 | 架構 / SM 數 | 預設基線 | `--auto-tune` / 原生 Tensor 引擎 | 最佳板卡能效 | 最大省電幅度 | 峰值算力（`v1.1.1`） |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **NVIDIA B200 (180GB HBM3e)** | `sm_100a` / 148 | `863.4–872.4 TH/s @ 984 W` | **第 5 代 `tcgen05` + `256 KB` TMEM（較 `mma.sync` `+138%`）** | **`0.887 TH/W`** | — | **`872.4 TH/s`** |
 | **NVIDIA H100 SXM (80GB HBM3)** | `sm_90a` / 132 | `539.7–544.3 TH/s @ 699 W` | **原生 Warpgroup `wgmma` + TMA（`+59%`）** | **`0.778 TH/W`** | — | **`544.3 TH/s`** |
@@ -70,7 +75,26 @@ sha256sum -c SHA256SUMS.txt
 
 ### 網頁設定工具
 
-勾選礦池節點、TLS 連線與自動尋優（`--auto-tune`）或鎖頻參數，再選擇 Linux 或 HiveOS，複製產生的指令或飛行表欄位。[開啟設定工具](https://powcoins.ai/xenith)
+勾選礦池節點、TLS 連線與自動尋優（`--auto-tune`）或鎖頻參數，再選擇 Linux、Docker／雲算力或 HiveOS，一鍵複製指令與設定檔。[開啟設定工具](https://powcoins.ai/xenith)
+
+### 官方 Docker 與雲算力租賃（Vast.ai / RunPod / Clore）
+
+適用於安裝 NVIDIA Container Toolkit 的主機或各大 GPU 雲端實例（`B200` / `H200` / `H100` / `RTX 5090` / `RTX 4090`）：
+
+```sh
+docker run -d --name xenith --restart unless-stopped --gpus all \
+  -e WALLET='<YOUR_PRL_WALLET>' \
+  -e WORKER='auto' \
+  -e POOL='tls://hk.pool.peryn.ai:3443' \
+  -e BACKUP_POOL='singapore.pool.peryn.ai:3333' \
+  -e AUTO_TUNE='1' \
+  -e TUNE_MODE='efficiency' \
+  -e TEMP_TARGET='83' \
+  -e MEM_TEMP_TARGET='95' \
+  ghcr.io/aicoder-xx/xenith:1.1.1
+```
+
+雲算力平台一鍵範本：[Vast.ai JSON](./docker/templates/vastai-template.json) · [RunPod JSON](./docker/templates/runpod-template.json) · [Clore.ai JSON](./docker/templates/clore-template.json)
 
 ### Linux 系統服務（systemd）
 
@@ -89,7 +113,7 @@ journalctl -u xenith -f
 ### 前景執行命令列程式與常用參數
 
 ```sh
-sudo bash ./install.sh --archive ./xenith-1.1.0-linux-x86_64.tar.zst
+sudo bash ./install.sh --archive ./xenith-1.1.1-linux-x86_64.tar.zst
 sudo /opt/xenith/bin/xenith --algo pearlhash \
   --url 'tls://hk.pool.peryn.ai:3443' --url 'singapore.pool.peryn.ai:3333' \
   --user '<YOUR_PRL_WALLET>' --worker 'rig01' --pass 'x' --auto-tune
@@ -104,13 +128,14 @@ sudo /opt/xenith/bin/xenith --algo pearlhash \
 | `--re-tune` | 忽略快取曲線並重新進行線上逐卡標定。 |
 | `--tune-mode` | 尋優目標：`efficiency`（預設極致省電）、`cap`（整機功耗上限最大化）或 `profit`（每日淨利最大化）。 |
 | `--rig-power-cap` | 整機顯示卡總功耗預算（W），供 `--tune-mode cap` 執行 KKT 跨卡最佳化分配。 |
-| `--temp-target` | 單卡核心溫度上限（`°C`，預設 `83`）。 |
+| `--temp-target` / `--mem-temp-target` | 單卡核心溫度上限（`°C`，預設 `83`）與 GDDR6X/GDDR7 記憶體結溫上限（`°C`，預設 `95`）。 |
 | `--elec-price`、`--revenue-per-th-day` | 每度電價（/kWh）與每 TH/s 日收益（相同幣別），供 `--tune-mode profit` 計算邊際平衡點。 |
 | `--mclock`、`--cclock` | 鎖定顯示記憶體或核心時脈（MHz）。RTX 50 系列建議 `--mclock 810`；支援的 RTX 30/40/CMP 可選 `405` 省電。 |
 | `--coff`、`--moff` | 核心與顯示記憶體時脈偏移（MHz），支援單一數值或逗號分隔的逐卡清單（`*` 代表跳過該卡）。 |
 | `--oc-delay`、`--pl` | 啟動後延遲套用秒數與板卡功耗上限（W）。調整時脈及功耗須以 `sudo` 執行。 |
 | `--reset-oc` | 將鎖頻、偏移與功耗上限還原為原有或驅動程式預設值後結束程式。 |
 | `--api-control` | 啟用 Bearer 驗證的即時策略更新介面（`POST /v1/autotune/recompute`）。 |
+| `--fp8-v4-selftest` | 執行離線原生 FP8（`cert_version=4`）Tensor Core 位元級一致性自檢後結束。 |
 
 ### HiveOS 自訂礦工
 
@@ -119,7 +144,7 @@ sudo /opt/xenith/bin/xenith --algo pearlhash \
 | 欄位 | 設定值 |
 | --- | --- |
 | 礦工名稱（Miner name） | `xenith` |
-| 安裝網址（Installation URL） | `https://dl.powcoins.ai/xenith/v1.1.0/xenith-1.1.0-hiveos.tar.gz`（或 GitHub 發行版網址） |
+| 安裝網址（Installation URL） | `https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz`（或 GitHub 發行版網址） |
 | 雜湊演算法（Hash algorithm） | `pearlhash` |
 | 錢包與礦機名稱範本 | `%WAL%.%WORKER_NAME%` |
 | 礦池網址（Pool URL） | `hk.pool.peryn.ai:3333`、`singapore.pool.peryn.ai:3333`（或加密連線 `tls://hk.pool.peryn.ai:3443`） |
@@ -149,7 +174,7 @@ sudo /opt/xenith/bin/xenith --algo pearlhash \
         "pass": "x",
         "miner": "xenith",
         "template": "%WAL%.%WORKER_NAME%",
-        "install_url": "https://dl.powcoins.ai/xenith/v1.1.0/xenith-1.1.0-hiveos.tar.gz",
+        "install_url": "https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz",
         "user_config": "--mclock 810"
       },
       "pool_geo": []
@@ -160,7 +185,7 @@ sudo /opt/xenith/bin/xenith --algo pearlhash \
 
 ### 升級現有 Linux 系統服務
 
-再次執行安裝程式並省略 `--user`，即可保留原有設定並平滑升級重啟服務：
+再次執行安裝程式並省略 `--user`，即可保留原有設定並平滑升級至 `v1.1.1` 重啟服務：
 
 ```sh
 curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
@@ -168,7 +193,7 @@ curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
 
 ## 支援平臺與開發費率
 
-支援 NVIDIA **Blackwell**（`B200 sm_100a`、`RTX 50 / RTX PRO sm_120a`）、**Hopper**（`H200 / H100 sm_90a`）、**Ada Lovelace**（`RTX 40 / L40S / RTX Ada sm_89`）與 **Ampere**（`A100 sm_80`、`RTX 30 / RTX A 系列 sm_86`）顯示卡，可在 x86-64 版 Ubuntu 20.04、22.04、24.04 LTS 與 HiveOS 上執行（套件內 ELF 執行檔所需最高 glibc 符號版本為 `2.30`）。
+支援 NVIDIA **Blackwell**（`B200 sm_100a`、`RTX 50 / RTX PRO sm_120a`）、**Hopper**（`H200 / H100 sm_90a`）、**Ada Lovelace**（`RTX 40 / L40S / RTX Ada sm_89`）與 **Ampere**（`A100 sm_80`、`RTX 30 / RTX A 系列 sm_86`）顯示卡，可在 x86-64 版 Ubuntu 20.04、22.04、24.04 LTS、HiveOS 與 NVIDIA Docker 容器環境上執行（套件內 ELF 執行檔所需最高 glibc 符號版本為 `2.30`）。
 
 **0.5% 首發開發費率。** 目前首發優惠開發費率為 0.5%（標準費率上限不超過 1.0%，簽章動態配置嚴格限制於 0.25%–1.0%）。各礦池另行收取礦池手續費。
 

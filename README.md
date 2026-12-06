@@ -1,41 +1,46 @@
 [English](./README.md) | [繁體中文](./README.zh-TW.md) | [日本語](./README.ja.md) | [한국어](./README.ko.md)
 
-# Xenith v1.1.0
+# Xenith v1.1.1
 
-![NVIDIA CUDA](https://img.shields.io/badge/GPU-NVIDIA%20CUDA-24648b) ![Linux x86-64](https://img.shields.io/badge/Linux-x86__64-24648b) ![HiveOS Custom Miner](https://img.shields.io/badge/HiveOS-Custom%20Miner-24648b) ![Auto-Tune](https://img.shields.io/badge/Per--Die%20Auto--Tune-S%2FA%2FB%2FC%20Silicon%20Grading-10b981)
+![NVIDIA CUDA](https://img.shields.io/badge/GPU-NVIDIA%20CUDA-24648b) ![Linux x86-64](https://img.shields.io/badge/Linux-x86__64-24648b) ![HiveOS Custom Miner](https://img.shields.io/badge/HiveOS-Custom%20Miner-24648b) ![Docker GHCR](https://img.shields.io/badge/Docker-ghcr.io%2Faicoder--xx%2Fxenith-0ea5e9) ![Auto-Tune](https://img.shields.io/badge/Per--Die%20Auto--Tune-S%2FA%2FB%2FC%20Silicon%20Grading-10b981)
 
-High-efficiency Linux `x86_64` & HiveOS NVIDIA CUDA Tensor miner for **Pearl (`PRL` / `pearlhash`)**, spanning **B200 / H200 / H100 / A100** datacenter accelerators and **GeForce RTX 50 / 40 / 30** GPUs.
+High-efficiency Linux `x86_64`, HiveOS & Docker NVIDIA CUDA Tensor miner for **Pearl (`PRL` / `pearlhash`)**, spanning **B200 / H200 / H100 / A100** datacenter accelerators and **GeForce RTX 50 / 40 / 30** GPUs.
 
-## What's New in v1.1.0
+## What's New in v1.1.1
 
-- **Per-Die Silicon Auto-Tune (`--auto-tune`)**: Online silicon characterization while mining real user shares (`S / A / B / C` wafer grading). Automatically detects each card's CMOS leakage, safe V/F undervolt offset, and hidden PLL clock-stretching threshold (`25 MHz` 24/7 guardband):
-  - **`--tune-mode efficiency` (`-45%–52%` Power)**: Bridges below NVIDIA's `250 W` VBIOS power-limit floor on RTX 5080 via dual-regime core-lock + offset control, running at **`162–186 W` (`48–59°C`)** and reaching up to **`1.186 TH/W`** (`+65%` higher efficiency vs stock).
-  - **`--tune-mode cap` (`+177.4 TH/s` Fleet Boost)**: Uses Karush-Kuhn-Tucker (KKT) equal-marginal-slope allocation (`--rig-power-cap`) to reallocate watts from hot/high-leakage slots onto cool S-Tier Golden dies — boosting a `32 × RTX 5080` fleet to **`7,714 TH/s @ 8,304.5 W`** (`+177.4 TH/s` vs uniform sweet-spot OC / `+580+ TH/s` vs stock clocks at `-5.5 W` lower wall power, equivalent to **`+0.73` free RTX 5080**) with `0` thermal throttling.
-  - **`--tune-mode profit` (`Vmax` Dead-Zone Clipping)**: Automatically clips wasted power above each die's VBIOS boost ceiling (`305–309 W` on S-Tier RTX 5080s @ `265.8 TH/s`) and solves `(dH_i / dP_i) = (Elec Cost / Revenue)` in **`< 0.06 ms`** from `/etc/xenith/autotune.json` (with live Bearer-authenticated `POST /v1/autotune/recompute` via `--api-control`).
-  - **Power-Envelope-Conserving Sweep & 24/7 Self-Healing**: High-power curve points are calibrated **one GPU at a time** while peer GPUs park at low-power clocks (`~165–175 W`), so whole-rig draw never exceeds normal operating power.
-- **Native Datacenter Tensor Core Engines (`B200 sm_100a`, `H200 / H100 sm_90a`, `A100 sm_80`)**:
-  - **NVIDIA B200 (`180GB HBM3e`)**: Dedicated 5th-Gen `tcgen05.mma` + `256 KB` TMEM ping-pong + 3-stage TMA engine delivering **`872.4 TH/s @ 984 W` (`0.887 TH/W`)** — **`+138.3%`** over legacy `mma.sync`.
-  - **NVIDIA H100 & H200 (`sm_90a`)**: Native Warpgroup `wgmma.mma_async` + TMA engine delivering **`544.3 TH/s`** on H100 SXM (`+58.9%`), **`535.2 TH/s`** on H200 SXM (`+60.9%`), **`426.3 TH/s`** on H200 NVL (`+43.9%`), and **`322.0 TH/s`** on H100 NVL (`0.806 TH/W`).
-  - **NVIDIA A100 (`sm_80`)**: Verified **`193.0 TH/s`** on A100 SXM4 and **`185.5 TH/s`** on A100 PCIe.
-- **Hardened Commercial Runtime & Crash-Safe NVML Recovery**: Retains all `v1.0.1` multi-GPU per-slot NVML offset/clock recovery (`--coff`, `--moff`, `--mclock`, `--cclock`, `--pl`, `--oc-delay`, `--reset-oc`), `0` `SIGPIPE` worker resets, deterministic `--exit-on-error` watchdog codes (`70` / `72` / `75`), and Ed25519-signed startup verification (`78`).
+- **Official Docker Image (`ghcr.io/aicoder-xx/xenith:1.1.1`) & Vast.ai / RunPod / Clore One-Click Templates**:
+  - Pull-and-mine container for bare-metal Docker and rental GPU clouds with `tini` PID 1 supervision, `/opt/xenith` self-contained runtime, and HTTP healthcheck (`127.0.0.1:4068`).
+  - **Shared-Host Wallet Privacy**: Pipes `WALLET` via `--wallet-stdin` and unsets environment variables before exec so `ps aux` and `/proc/<pid>/cmdline` never expose payout addresses on multi-tenant cloud nodes.
+  - **Auto Cloud Worker Naming & Ready-to-Import Templates**: Automatically names workers from `VAST_CONTAINERLABEL`, `RUNPOD_POD_ID`, or `CLORE_ORDER_ID` when `WORKER=auto`. Prebuilt templates are included in [`./docker/templates/`](./docker/templates/).
+- **In-Process Resident NVML & GDDR6X / GDDR7 `MemTemp` Protection (`--mem-temp-target`)**:
+  - Eliminates `nvidia-smi` subprocess polling across GPU discovery, clock guarding, and daemon telemetry so a degraded riser or hung GPU never stalls rig-wide monitoring.
+  - Adds accurate 64-bit `NVML_FI_DEV_MEMORY_TEMP` VRAM junction temperature monitoring, HiveOS `mtemp` reporting, and dual Core + Memory thermal protection (`--mem-temp-target`, default `95°C`) inside `--auto-tune` calibration and 24/7 thermal self-healing.
+- **TUI `POOL HR (1h / 6h / 24h)` Credited Hashrate Bar**:
+  - Displays pool-credited net hashrate over `1h / 6h / 24h` windows alongside live `Pool/Local` realization ratio and `Peak` Core / VRAM temperatures directly in the terminal dashboard.
+- **Pre-Submit `<180x` Wire Expansion Self-Check & Pearl `certificate-v4` (PIP-3 FP8) Reserve**:
+  - Verifies lossless decompression round-trip integrity and enforces a `<180x` wire expansion ratio guard (`zstd -> gzip -> none` automatic step-down) before every Stratum share submission.
+  - Ships sealed native FP8 (`E4M3FN`) Tensor Core kernels across `sm_89` (RTX 40 / Ada), `sm_90a` (H100 / H200), `sm_100a` (B200), and `sm_120a` (RTX 50) for seamless readiness when Pearl activates `certificate-v4` (`--fp8-v4-selftest`, `--enable-cert-v4`).
+- **Includes All `v1.1.0` Per-Die Silicon Auto-Tune & Datacenter Tensor Core Engines**:
+  - **`--auto-tune` (`S / A / B / C` Wafer Grading)**: Cuts RTX 5080 power by **`45%–52%`** (`162–186 W`, up to **`1.186 TH/W`**) in `efficiency` mode, boosts a `32 × RTX 5080` fleet by **`+177.4 TH/s`** (`7,714 TH/s @ 8,304.5 W`) via KKT allocation in `cap` mode, and clips dead `Vmax` wattage in `profit` mode (`< 0.06 ms` cached re-solve).
+  - **Native Datacenter Engines**: **`872.4 TH/s @ 984 W`** on **NVIDIA B200** (`tcgen05.mma` + `256 KB` TMEM, `+138.3%`), **`544.3 TH/s`** on **H100 SXM**, **`535.2 TH/s`** on **H200 SXM**, **`426.3 TH/s`** on **H200 NVL**, **`322.0 TH/s`** on **H100 NVL**, and **`193.0 TH/s`** on **A100 SXM4**.
 
 ## Downloads & SHA-256 Verification
 
 Identical signed binaries are distributed on both official channels, accompanied by detached `.sha256` files.
 
-[Release Page & Configurator](https://powcoins.ai/xenith) · [GitHub Release v1.1.0](https://github.com/AICoder-xx/xenith/releases/tag/v1.1.0) · [Checksum Manifest](./SHA256SUMS.txt)
+[Release Page & Configurator](https://powcoins.ai/xenith) · [GitHub Release v1.1.1](https://github.com/AICoder-xx/xenith/releases/tag/v1.1.1) · [Checksum Manifest](./SHA256SUMS.txt)
 
 | File | POWCOINS Mirror | GitHub Release |
 | --- | --- | --- |
-| `xenith-1.1.0-linux-x86_64.tar.zst` | [Download](https://dl.powcoins.ai/xenith/v1.1.0/xenith-1.1.0-linux-x86_64.tar.zst) · [Checksum](https://dl.powcoins.ai/xenith/v1.1.0/xenith-1.1.0-linux-x86_64.tar.zst.sha256) | [Download](https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/xenith-1.1.0-linux-x86_64.tar.zst) · [Checksum](https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/xenith-1.1.0-linux-x86_64.tar.zst.sha256) |
-| `xenith-1.1.0-hiveos.tar.gz` | [Download](https://dl.powcoins.ai/xenith/v1.1.0/xenith-1.1.0-hiveos.tar.gz) · [Checksum](https://dl.powcoins.ai/xenith/v1.1.0/xenith-1.1.0-hiveos.tar.gz.sha256) | [Download](https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/xenith-1.1.0-hiveos.tar.gz) · [Checksum](https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/xenith-1.1.0-hiveos.tar.gz.sha256) |
-| `install.sh` | [Download](https://powcoins.ai/xenith/install.sh) | [Download](https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/install.sh) |
+| `xenith-1.1.1-linux-x86_64.tar.zst` | [Download](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst) · [Checksum](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst.sha256) | [Download](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst) · [Checksum](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst.sha256) |
+| `xenith-1.1.1-hiveos.tar.gz` | [Download](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz) · [Checksum](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz.sha256) | [Download](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-hiveos.tar.gz) · [Checksum](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-hiveos.tar.gz.sha256) |
+| `install.sh` | [Download](https://powcoins.ai/xenith/install.sh) | [Download](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/install.sh) |
 
 | File | Size | SHA-256 |
 | --- | --- | --- |
-| `xenith-1.1.0-linux-x86_64.tar.zst` | 174.0 MiB | `c0cc9c4b445c09b1c6243808ba48d0ede8c68f466d2d27c36a061796ba75878c` |
-| `xenith-1.1.0-hiveos.tar.gz` | 196.4 MiB | `15808753199e6c686f66cb24350e51206f1d71472c61e3cd6ba4fd049704fdf5` |
-| `install.sh` | 999.7 KiB | `46cb53ece034cc716753d63a36d89638db93001239e3480e4410a8a37de8ef0d` |
+| `xenith-1.1.1-linux-x86_64.tar.zst` | 175.2 MiB | `7f034868629d91c90314ad73fb6c7d8746d0b2820279719e18659def5490d7e3` |
+| `xenith-1.1.1-hiveos.tar.gz` | 197.6 MiB | `48d2bab94727735292c15bfae03b8dcba9316c41be1b44b624e6b99f7af215a2` |
+| `install.sh` | 999.7 KiB | `ef84f1eb1b8215e349a16b3285991fe631b9480187570fb000b3718e9e86e6da` |
 
 ```sh
 sha256sum -c SHA256SUMS.txt
@@ -45,7 +50,7 @@ sha256sum -c SHA256SUMS.txt
 
 Measured live across **118 physical GPUs spanning 38 NVIDIA models** on production Stratum pools (`PearlHash` / `K = 65,536`):
 
-| GPU Model | Arch / SMs | Stock Baseline | `--auto-tune` / Native Tensor Engine | Best Board Efficiency | Max Power Cut | Peak Output (`v1.1.0`) |
+| GPU Model | Arch / SMs | Stock Baseline | `--auto-tune` / Native Tensor Engine | Best Board Efficiency | Max Power Cut | Peak Output (`v1.1.1`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **NVIDIA B200 (180GB HBM3e)** | `sm_100a` / 148 | `863.4–872.4 TH/s @ 984 W` | **5th-Gen `tcgen05` + `256 KB` TMEM (`+138%` vs `mma.sync`)** | **`0.887 TH/W`** | — | **`872.4 TH/s`** |
 | **NVIDIA H100 SXM (80GB HBM3)** | `sm_90a` / 132 | `539.7–544.3 TH/s @ 699 W` | **Native Warpgroup `wgmma` + TMA (`+59%` vs `mma.sync`)** | **`0.778 TH/W`** | — | **`544.3 TH/s`** |
@@ -75,7 +80,26 @@ Measured live across **118 physical GPUs spanning 38 NVIDIA models** on producti
 
 ### Web Configurator
 
-Select your pool region, TLS preference, and Auto-Tune or manual clock preset on [powcoins.ai/xenith](https://powcoins.ai/xenith) to generate a one-line Linux installer command or HiveOS Flight Sheet.
+Select your pool region, TLS preference, and Auto-Tune or manual clock preset on [powcoins.ai/xenith](https://powcoins.ai/xenith) to generate a one-line Linux installer command, Official Docker / Cloud GPU template, or HiveOS Flight Sheet.
+
+### Official Docker & Cloud GPU Rental (Vast.ai / RunPod / Clore)
+
+Run directly on any NVIDIA Container Toolkit host or GPU cloud instance (`B200` / `H200` / `H100` / `RTX 5090` / `RTX 4090`):
+
+```sh
+docker run -d --name xenith --restart unless-stopped --gpus all \
+  -e WALLET='<YOUR_PRL_WALLET>' \
+  -e WORKER='auto' \
+  -e POOL='tls://hk.pool.peryn.ai:3443' \
+  -e BACKUP_POOL='singapore.pool.peryn.ai:3333' \
+  -e AUTO_TUNE='1' \
+  -e TUNE_MODE='efficiency' \
+  -e TEMP_TARGET='83' \
+  -e MEM_TEMP_TARGET='95' \
+  ghcr.io/aicoder-xx/xenith:1.1.1
+```
+
+One-click cloud marketplace templates: [Vast.ai JSON](./docker/templates/vastai-template.json) · [RunPod JSON](./docker/templates/runpod-template.json) · [Clore.ai JSON](./docker/templates/clore-template.json)
 
 ### Linux System Service (`systemd`)
 
@@ -95,7 +119,7 @@ Common Auto-Tune modes:
 sudo /opt/xenith/bin/xenith --url 'tls://hk.pool.peryn.ai:3443' --user '<YOUR_PRL_WALLET>' --worker 'rig01' --auto-tune --tune-mode efficiency
 
 # 2) Multi-GPU Breaker / Power-Strip Cap (KKT optimal allocation across 6x GPUs under 1560 W)
-sudo /opt/xenith/bin/xenith --url 'tls://hk.pool.peryn.ai:3443' --user '<YOUR_PRL_WALLET>' --worker 'rig01' --auto-tune --tune-mode cap --rig-power-cap 1560 --temp-target 83
+sudo /opt/xenith/bin/xenith --url 'tls://hk.pool.peryn.ai:3443' --user '<YOUR_PRL_WALLET>' --worker 'rig01' --auto-tune --tune-mode cap --rig-power-cap 1560 --temp-target 83 --mem-temp-target 95
 
 # 3) Net Daily Profit Maximization (electricity per kWh & daily revenue per TH/s in same currency)
 sudo /opt/xenith/bin/xenith --url 'tls://hk.pool.peryn.ai:3443' --user '<YOUR_PRL_WALLET>' --worker 'rig01' --auto-tune --tune-mode profit --elec-price 0.08 --revenue-per-th-day 0.09
@@ -104,7 +128,7 @@ sudo /opt/xenith/bin/xenith --url 'tls://hk.pool.peryn.ai:3443' --user '<YOUR_PR
 ### Direct Command-Line Execution & CLI Options
 
 ```sh
-sudo bash ./install.sh --archive ./xenith-1.1.0-linux-x86_64.tar.zst
+sudo bash ./install.sh --archive ./xenith-1.1.1-linux-x86_64.tar.zst
 sudo /opt/xenith/bin/xenith --algo pearlhash \
   --url 'tls://hk.pool.peryn.ai:3443' --url 'singapore.pool.peryn.ai:3333' \
   --user '<YOUR_PRL_WALLET>' --worker 'rig01' --pass 'x' --auto-tune
@@ -119,13 +143,14 @@ sudo /opt/xenith/bin/xenith --algo pearlhash \
 | `--re-tune` | Ignore cached Auto-Tune curves and recalibrate live. |
 | `--tune-mode` | Auto-Tune objective: `efficiency` (default), `cap` (requires `--rig-power-cap`), or `profit`. |
 | `--rig-power-cap` | Total rig GPU power budget in Watts for KKT cross-card optimization. |
-| `--temp-target` | Per-GPU junction temperature ceiling in `°C` (default `83`). |
+| `--temp-target` / `--mem-temp-target` | Per-GPU core (`°C`, default `83`) and GDDR6X/GDDR7 VRAM (`°C`, default `95`) thermal ceilings. |
 | `--elec-price` / `--revenue-per-th-day` | Electricity cost per kWh and daily revenue per TH/s for `--tune-mode profit`. |
 | `--mclock` / `--cclock` | Lock memory or core clock in MHz (`810` recommended on RTX 50; `405` optional on supported RTX 30/40/CMP). |
 | `--coff` / `--moff` | Core and memory clock offsets in MHz (single value or comma-separated list; `*` skips a slot). |
 | `--pl` / `--oc-delay` | Board power limit in Watts and optional post-startup delay in seconds before applying clocks/power. |
 | `--reset-oc` | Restore clocks, offsets, and power limits to saved or driver defaults and exit. |
 | `--api-control` | Enable Bearer-authenticated live policy updates (`POST /v1/autotune/recompute`). |
+| `--fp8-v4-selftest` | Run offline native FP8 (`cert_version=4`) Tensor Core bit-exactness self-test and exit. |
 
 ### HiveOS Custom Miner
 
@@ -134,7 +159,7 @@ In **Flight Sheets → Custom → Setup Miner Config** (or copy the JSON below v
 | Field | Value |
 | --- | --- |
 | Miner name | `xenith` |
-| Installation URL | `https://dl.powcoins.ai/xenith/v1.1.0/xenith-1.1.0-hiveos.tar.gz` (or GitHub Release URL) |
+| Installation URL | `https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz` (or GitHub Release URL) |
 | Hash algorithm | `pearlhash` |
 | Wallet and worker template | `%WAL%.%WORKER_NAME%` |
 | Pool URL | `hk.pool.peryn.ai:3333`, `singapore.pool.peryn.ai:3333` (or `tls://hk.pool.peryn.ai:3443`) |
@@ -164,7 +189,7 @@ In **Flight Sheets → Custom → Setup Miner Config** (or copy the JSON below v
         "pass": "x",
         "miner": "xenith",
         "template": "%WAL%.%WORKER_NAME%",
-        "install_url": "https://dl.powcoins.ai/xenith/v1.1.0/xenith-1.1.0-hiveos.tar.gz",
+        "install_url": "https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz",
         "user_config": "--mclock 810"
       },
       "pool_geo": []
@@ -183,7 +208,7 @@ curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
 
 ## Supported Platforms & Developer Fee
 
-Supports NVIDIA **Blackwell** (`B200 sm_100a`, `RTX 50 / RTX PRO sm_120a`), **Hopper** (`H200 / H100 sm_90a`), **Ada Lovelace** (`RTX 40 / L40S / RTX Ada sm_89`), and **Ampere** (`A100 sm_80`, `RTX 30 / RTX A-series sm_86`) GPUs on `x86_64` Ubuntu 20.04 / 22.04 / 24.04 LTS and HiveOS (`glibc >= 2.31` host; bundled ELF binaries require at most `GLIBC_2.30`).
+Supports NVIDIA **Blackwell** (`B200 sm_100a`, `RTX 50 / RTX PRO sm_120a`), **Hopper** (`H200 / H100 sm_90a`), **Ada Lovelace** (`RTX 40 / L40S / RTX Ada sm_89`), and **Ampere** (`A100 sm_80`, `RTX 30 / RTX A-series sm_86`) GPUs on `x86_64` Ubuntu 20.04 / 22.04 / 24.04 LTS, HiveOS, and NVIDIA Container Toolkit Docker hosts (`glibc >= 2.31` host; bundled ELF binaries require at most `GLIBC_2.30`).
 
 **0.5% Promotional Launch Fee.** Current promotional developer fee is **0.5%** (standard fee capped at 1.0%; signed configuration updates bounded within 0.25%–1.0%). Pool fees are set separately by each pool.
 

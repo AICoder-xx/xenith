@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Xenith 1.1.0 Linux installer
+# Xenith 1.1.1 Linux installer
 set -euo pipefail
-release=xenith-1.1.0-linux-x86_64.tar.zst
-base=${XENITH_BASE_URL:-https://dl.powcoins.ai/xenith/v1.1.0}
+release=xenith-1.1.1-linux-x86_64.tar.zst
+base=${XENITH_BASE_URL:-https://dl.powcoins.ai/xenith/v1.1.1}
 url=${XENITH_DOWNLOAD_URL:-"$base/$release"}
-digest=${XENITH_SHA256:-c0cc9c4b445c09b1c6243808ba48d0ede8c68f466d2d27c36a061796ba75878c}
+digest=${XENITH_SHA256:-7f034868629d91c90314ad73fb6c7d8746d0b2820279719e18659def5490d7e3}
 dest=/opt/xenith
 conf=/etc/xenith
 logdir=/var/log/xenith
@@ -153,7 +153,7 @@ if [[ -n $archive ]]; then
   archive=$(realpath -e -- "$archive")
 else
   archive=$stage/$release
-  gh_fallback="https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/$release"
+  gh_fallback="https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/$release"
   if command -v curl >/dev/null; then
     curl -fL --retry 2 --connect-timeout 10 -o "$archive" -- "$url" || curl -fL --retry 3 --connect-timeout 15 -o "$archive" -- "$gh_fallback"
   elif command -v wget >/dev/null; then

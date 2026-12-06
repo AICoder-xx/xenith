@@ -1,0 +1,31 @@
+{
+  "name": "Xenith v1.1.1 — Pearl (PRL) NVIDIA Auto-Tune & B200/H200/H100 Miner",
+  "image": "ghcr.io/aicoder-xx/xenith:1.1.1",
+  "runtype": "args",
+  "disk_space_gb": 8,
+  "env": {
+    "NVIDIA_VISIBLE_DEVICES": "all",
+    "NVIDIA_DRIVER_CAPABILITIES": "compute,utility",
+    "WALLET": "<YOUR_PRL_WALLET>",
+    "WORKER": "auto",
+    "POOL": "tls://hk.pool.peryn.ai:3443",
+    "BACKUP_POOL": "singapore.pool.peryn.ai:3333",
+    "AUTO_TUNE": "1",
+    "TUNE_MODE": "efficiency",
+    "TEMP_TARGET": "83",
+    "MEM_TEMP_TARGET": "95",
+    "EXTRA_ARGS": ""
+  },
+  "onstart_cmd": "/usr/local/bin/docker-entrypoint.sh",
+  "recommended_gpus": [
+    "B200",
+    "H200",
+    "H100_SXM",
+    "H100_NVL",
+    "RTX_PRO_6000",
+    "RTX_5090",
+    "RTX_5080",
+    "RTX_4090",
+    "A100_SXM4"
+  ]
+}

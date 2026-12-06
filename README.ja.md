@@ -1,41 +1,46 @@
 [English](./README.md) | [繁體中文](./README.zh-TW.md) | [日本語](./README.ja.md) | [한국어](./README.ko.md)
 
-# Xenith v1.1.0
+# Xenith v1.1.1
 
-![NVIDIA CUDA](https://img.shields.io/badge/GPU-NVIDIA%20CUDA-24648b) ![Linux x86-64](https://img.shields.io/badge/Linux-x86__64-24648b) ![HiveOS Custom Miner](https://img.shields.io/badge/HiveOS-Custom%20Miner-24648b) ![Auto-Tune](https://img.shields.io/badge/Per--Die%20Auto--Tune-S%2FA%2FB%2FC%20Silicon%20Grading-10b981)
+![NVIDIA CUDA](https://img.shields.io/badge/GPU-NVIDIA%20CUDA-24648b) ![Linux x86-64](https://img.shields.io/badge/Linux-x86__64-24648b) ![HiveOS Custom Miner](https://img.shields.io/badge/HiveOS-Custom%20Miner-24648b) ![Docker GHCR](https://img.shields.io/badge/Docker-ghcr.io%2Faicoder--xx%2Fxenith-0ea5e9) ![Auto-Tune](https://img.shields.io/badge/Per--Die%20Auto--Tune-S%2FA%2FB%2FC%20Silicon%20Grading-10b981)
 
-**Pearl（`PRL` / `pearlhash`）** 向けに設計された高効率 NVIDIA CUDA Tensor マイナーです。データセンター向け **B200 / H200 / H100 / A100** から **GeForce RTX 50 / 40 / 30 シリーズ**まで幅広くネイティブ対応しています。
+**Pearl（`PRL` / `pearlhash`）** 向けに設計された高効率 Linux `x86_64`・HiveOS・Docker 対応 NVIDIA CUDA Tensor マイナーです。データセンター向け **B200 / H200 / H100 / A100** から **GeForce RTX 50 / 40 / 30 シリーズ**まで幅広くネイティブ対応しています。
 
-## v1.1.0 リリースの主な内容
+## v1.1.1 リリースの主な内容
 
-- **新機能：GPU 個体別シリコン自動チューニング（`--auto-tune`）** —— 実際のマイニングシェアを提出しながら、各 GPU の CMOS リーク電流、安全な V/F アンダーボルトオフセット、隠れたクロックストレッチング（Clock Stretching）境界をオンラインで自動計測し、`S / A / B / C` のシリコン品質グレードを判定します（24 時間安定稼働のため `25 MHz` の安全マージンを適用）：
-  - **省電力優先モード（`--tune-mode efficiency`、消費電力を `45%–52%` 削減）**：コアクロック固定とオフセットの二段階制御により RTX 5080 の VBIOS 電力制限下限（`250 W`）を下回る領域を解放。**`162–186 W`（コア温度 `48–59°C`）** で動作し、最大 **`1.186 TH/W`**（既定比 `+65%`）のボード電力効率を達成します。
-  - **リグ総電力上限モード（`--tune-mode cap`、32 枚構成で `+177.4 TH/s` 向上）**：Karush-Kuhn-Tucker（KKT）等限界勾配配分（`--rig-power-cap`）により、高温・高リークのスロットから低温の S グレード個体へ電力を最適再配分します。`32 × RTX 5080` 実機クラスターでは、均一 `260 W` 設定より総電力を `5.5 W` 抑えつつ（`8,304.5 W`）合計 **`7,714 TH/s`**（均一 OC 比 **`+177.4 TH/s`**、定格比 `+580+ TH/s`、**RTX 5080 約 0.73 枚分の無償増設に相当**）を達成し、`88°C` のサーマルスロットリングも `0` 件に解消しました。
-  - **純利益最大化モード（`--tune-mode profit`、`Vmax` 無効電力域の自動カット）**：各個体が VBIOS ブースト上限に達する電力を自動検出し（S グレード RTX 5080 は `305–309 W` で `265.8 TH/s` に到達し、`360 W` 設定時の無駄な `+51 W` をカット）、`/etc/xenith/autotune.json`（権限 `0600`）に特性曲線を保存します。電気料金やコイン価格が変わっても再計測なしで **`< 0.06 ms`** で最適解を再計算できます（`--api-control` による `POST /v1/autotune/recompute` のライブ更新に対応）。
-  - **総電力枠を守る逐次スイープと自己修復**：高電力ポイントの計測は **1 枚ずつ順番に実行**し、他のカードは低電力クロック（`~165–175 W`）で待機するため、キャリブレーション中もリグ全体の消費電力が通常運用枠を超えません。
-- **新機能：データセンター向けネイティブ Tensor Core エンジン（`B200 sm_100a`、`H200 / H100 sm_90a`、`A100 sm_80`）**：
-  - **NVIDIA B200（180GB HBM3e）**：第 5 世代 `tcgen05.mma` + `256 KB` TMEM ダブルバッファリング + 3 段ハードウェア TMA により **`872.4 TH/s @ 984 W`（`0.887 TH/W`）** を達成（従来の `mma.sync` 比 **`+138.3%`**）。
-  - **NVIDIA H100 / H200（`sm_90a`）**：ネイティブ Warpgroup `wgmma.mma_async` + TMA により、**H100 SXM** で **`544.3 TH/s`**（`+58.9%`）、**H200 SXM** で **`535.2 TH/s`**（`+60.9%`）、**H200 NVL** で **`426.3 TH/s`**（`+43.9%`）、**H100 NVL** で **`322.0 TH/s`**（`0.806 TH/W`）を記録。
-  - **NVIDIA A100（`sm_80`）**：**A100 SXM4** で **`193.0 TH/s`**、**A100 PCIe** で **`185.5 TH/s`** を実測確認。
-- **堅牢な商用ランタイムと NVML 自動復元**：カード別の NVML オフセット・クロック制御（`--coff`、`--moff`、`--mclock`、`--cclock`、`--pl`、`--oc-delay`、`--reset-oc`）、異常終了後の PCI スロット別設定復元、`SIGPIPE` ゼロ設計、`--exit-on-error` 終了コード（`70` / `72` / `75`）、起動時の Ed25519 署名検証（`78`）をすべて継承・強化しています。
+- **新機能：公式 GHCR Docker イメージ（`ghcr.io/aicoder-xx/xenith:1.1.1`）＆ Vast.ai / RunPod / Clore ワンクリックテンプレート**：
+  - `tini` プロセス管理、`/opt/xenith` 自己完結型ランタイム、HTTP ヘルスチェック（`127.0.0.1:4068`）を内蔵し、ベアメタル Docker やレンタル GPU クラウドですぐに稼働します。
+  - **共有ホストでのウォレット保護**：起動時に `--wallet-stdin` 経由でアドレスを渡し環境変数を即座に消去するため、マルチテナント環境でも `ps aux` や `/proc/<pid>/cmdline` に受取アドレスが露出しません。
+  - **クラウドインスタンス名の自動認識＆テンプレート同梱**：`WORKER=auto` 指定時に `VAST_CONTAINERLABEL` / `RUNPOD_POD_ID` / `CLORE_ORDER_ID` からワーカー名を自動設定します。インポート用 JSON は [`./docker/templates/`](./docker/templates/) に収録しています。
+- **新機能：プロセス内常駐 NVML 化（`nvidia-smi` サブプロセス廃止）＆ GDDR6X / GDDR7 メモリ接合部温度保護（`--mem-temp-target`）**：
+  - GPU 検出・クロック保護・デーモン監視から `nvidia-smi` サブプロセス呼び出しを完全に排除し、ライザー不良や 1 枚のカード応答停止による全体ストールを解消しました。
+  - 64 ビット `NVML_FI_DEV_MEMORY_TEMP` の正確な取得、HiveOS `mtemp` 出力、および `--auto-tune` キャリブレーション・24/7 自動保護へのメモリ温度上限（`--mem-temp-target`、既定 `95°C`）を追加しました。
+- **新機能：TUI パネルでの `POOL HR (1h / 6h / 24h)` プール実収ハッシュレート表示**：
+  - ターミナル画面上に `1h / 6h / 24h` のプール計上ハッシュレート、`Pool/Local` 比率、コア／メモリピーク温度をリアルタイム表示します。
+- **新機能：送信前 `<180x` 圧縮膨張率セルフチェック ＆ Pearl `certificate-v4`（PIP-3 FP8）ネイティブ Tensor Core 予備対応**：
+  - Stratum 送信前に毎回可逆展開検証と `<180x` 膨張率ガード（`zstd -> gzip -> none` 自動フォールバック）を実行します。
+  - 将来の `certificate-v4` ネットワーク移行に備え、`sm_89` / `sm_90a` / `sm_100a` / `sm_120a` 向けネイティブ FP8（`E4M3FN`）Tensor Core カーネルを封入しました（`--fp8-v4-selftest`、`--enable-cert-v4` 対応）。
+- **`v1.1.0` の GPU 個体別シリコン自動チューニング（`--auto-tune`）＆ データセンター Tensor Core エンジンを完全搭載**：
+  - **`--auto-tune`（`S / A / B / C` グレード判定）**：RTX 5080 で消費電力を **`45%–52%` 削減**（`162–186 W`、最大 **`1.186 TH/W`**）、`--tune-mode cap` の KKT 配分で `32 × RTX 5080` 合計 **`+177.4 TH/s` 向上**（`7,714 TH/s @ 8,304.5 W`）。
+  - **データセンター実測**：**NVIDIA B200 `872.4 TH/s @ 984 W`**（`+138.3%`）、**H100 SXM `544.3 TH/s`**、**H200 SXM `535.2 TH/s`**、**H200 NVL `426.3 TH/s`**、**H100 NVL `322.0 TH/s`**、**A100 SXM4 `193.0 TH/s`**。
 
 ## ダウンロードと SHA-256 の照合
 
 いずれの公式配布元からも同一の署名済みバイナリを取得できます。各アーカイブには個別のチェックサムファイルも用意しています。
 
-[配布ページ・設定ツール](https://powcoins.ai/xenith) · [GitHub リリース v1.1.0](https://github.com/AICoder-xx/xenith/releases/tag/v1.1.0) · [チェックサム一覧](./SHA256SUMS.txt)
+[配布ページ・設定ツール](https://powcoins.ai/xenith) · [GitHub リリース v1.1.1](https://github.com/AICoder-xx/xenith/releases/tag/v1.1.1) · [チェックサム一覧](./SHA256SUMS.txt)
 
 | ファイル | POWCOINS ミラー | GitHub リリース |
 | --- | --- | --- |
-| `xenith-1.1.0-linux-x86_64.tar.zst` | [ダウンロード](https://dl.powcoins.ai/xenith/v1.1.0/xenith-1.1.0-linux-x86_64.tar.zst) · [チェックサム](https://dl.powcoins.ai/xenith/v1.1.0/xenith-1.1.0-linux-x86_64.tar.zst.sha256) | [ダウンロード](https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/xenith-1.1.0-linux-x86_64.tar.zst) · [チェックサム](https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/xenith-1.1.0-linux-x86_64.tar.zst.sha256) |
-| `xenith-1.1.0-hiveos.tar.gz` | [ダウンロード](https://dl.powcoins.ai/xenith/v1.1.0/xenith-1.1.0-hiveos.tar.gz) · [チェックサム](https://dl.powcoins.ai/xenith/v1.1.0/xenith-1.1.0-hiveos.tar.gz.sha256) | [ダウンロード](https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/xenith-1.1.0-hiveos.tar.gz) · [チェックサム](https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/xenith-1.1.0-hiveos.tar.gz.sha256) |
-| `install.sh` | [ダウンロード](https://powcoins.ai/xenith/install.sh) | [ダウンロード](https://github.com/AICoder-xx/xenith/releases/download/v1.1.0/install.sh) |
+| `xenith-1.1.1-linux-x86_64.tar.zst` | [ダウンロード](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst) · [チェックサム](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst.sha256) | [ダウンロード](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst) · [チェックサム](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst.sha256) |
+| `xenith-1.1.1-hiveos.tar.gz` | [ダウンロード](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz) · [チェックサム](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz.sha256) | [ダウンロード](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-hiveos.tar.gz) · [チェックサム](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-hiveos.tar.gz.sha256) |
+| `install.sh` | [ダウンロード](https://powcoins.ai/xenith/install.sh) | [ダウンロード](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/install.sh) |
 
 | ファイル | サイズ | SHA-256 |
 | --- | --- | --- |
-| `xenith-1.1.0-linux-x86_64.tar.zst` | 174.0 MiB | `c0cc9c4b445c09b1c6243808ba48d0ede8c68f466d2d27c36a061796ba75878c` |
-| `xenith-1.1.0-hiveos.tar.gz` | 196.4 MiB | `15808753199e6c686f66cb24350e51206f1d71472c61e3cd6ba4fd049704fdf5` |
-| `install.sh` | 999.7 KiB | `46cb53ece034cc716753d63a36d89638db93001239e3480e4410a8a37de8ef0d` |
+| `xenith-1.1.1-linux-x86_64.tar.zst` | 175.2 MiB | `7f034868629d91c90314ad73fb6c7d8746d0b2820279719e18659def5490d7e3` |
+| `xenith-1.1.1-hiveos.tar.gz` | 197.6 MiB | `48d2bab94727735292c15bfae03b8dcba9316c41be1b44b624e6b99f7af215a2` |
+| `install.sh` | 999.7 KiB | `ef84f1eb1b8215e349a16b3285991fe631b9480187570fb000b3718e9e86e6da` |
 
 3 つのファイルとリポジトリのチェックサム一覧を同じディレクトリに保存し、次のコマンドで照合してください。
 
@@ -47,7 +52,7 @@ sha256sum -c SHA256SUMS.txt
 
 本番 Stratum プール環境（`PearlHash` / `K = 65,536`）で **NVIDIA 38 モデル・計 118 枚の実機 GPU** を測定した結果です。
 
-| GPU モデル | アーキテクチャ / SM | 定格ベースライン | `--auto-tune` / ネイティブ Tensor | 最高ボード効率 | 最大電力削減 | ピーク出力（`v1.1.0`） |
+| GPU モデル | アーキテクチャ / SM | 定格ベースライン | `--auto-tune` / ネイティブ Tensor | 最高ボード効率 | 最大電力削減 | ピーク出力（`v1.1.1`） |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **NVIDIA B200 (180GB HBM3e)** | `sm_100a` / 148 | `863.4–872.4 TH/s @ 984 W` | **第 5 世代 `tcgen05` + `256 KB` TMEM（`+138%`）** | **`0.887 TH/W`** | — | **`872.4 TH/s`** |
 | **NVIDIA H100 SXM (80GB HBM3)** | `sm_90a` / 132 | `539.7–544.3 TH/s @ 699 W` | **Warpgroup `wgmma` + TMA（`+59%`）** | **`0.778 TH/W`** | — | **`544.3 TH/s`** |
@@ -70,7 +75,26 @@ sha256sum -c SHA256SUMS.txt
 
 ### Web 設定ツール
 
-プールの接続先、TLS の有無、自動チューニング（`--auto-tune`）やクロック設定を選び、Linux または HiveOS 用のコマンド／Flight Sheet をワンクリックで生成できます。[設定ツールを開く](https://powcoins.ai/xenith)
+プールの接続先、TLS の有無、自動チューニング（`--auto-tune`）やクロック設定を選び、Linux・Docker／クラウド GPU・HiveOS 用のコマンド／テンプレートをワンクリックで生成できます。[設定ツールを開く](https://powcoins.ai/xenith)
+
+### 公式 Docker・クラウド GPU レンタル（Vast.ai / RunPod / Clore）
+
+NVIDIA Container Toolkit 導入済みホストやクラウド GPU インスタンス（`B200` / `H200` / `H100` / `RTX 5090` / `RTX 4090`）でそのまま起動できます。
+
+```sh
+docker run -d --name xenith --restart unless-stopped --gpus all \
+  -e WALLET='<YOUR_PRL_WALLET>' \
+  -e WORKER='auto' \
+  -e POOL='tls://hk.pool.peryn.ai:3443' \
+  -e BACKUP_POOL='singapore.pool.peryn.ai:3333' \
+  -e AUTO_TUNE='1' \
+  -e TUNE_MODE='efficiency' \
+  -e TEMP_TARGET='83' \
+  -e MEM_TEMP_TARGET='95' \
+  ghcr.io/aicoder-xx/xenith:1.1.1
+```
+
+クラウド別ワンクリックテンプレート：[Vast.ai JSON](./docker/templates/vastai-template.json) · [RunPod JSON](./docker/templates/runpod-template.json) · [Clore.ai JSON](./docker/templates/clore-template.json)
 
 ### Linux のシステムサービス（systemd）
 
@@ -89,7 +113,7 @@ journalctl -u xenith -f
 ### コマンドラインから直接起動・主なオプション
 
 ```sh
-sudo bash ./install.sh --archive ./xenith-1.1.0-linux-x86_64.tar.zst
+sudo bash ./install.sh --archive ./xenith-1.1.1-linux-x86_64.tar.zst
 sudo /opt/xenith/bin/xenith --algo pearlhash \
   --url 'tls://hk.pool.peryn.ai:3443' --url 'singapore.pool.peryn.ai:3333' \
   --user '<YOUR_PRL_WALLET>' --worker 'rig01' --pass 'x' --auto-tune
@@ -104,13 +128,14 @@ sudo /opt/xenith/bin/xenith --algo pearlhash \
 | `--re-tune` | 保存済みのキャッシュ曲線を無視して再キャリブレーションを実行します。 |
 | `--tune-mode` | 最適化モード：`efficiency`（既定・省電力優先）、`cap`（総電力上限内で最大化）、`profit`（純利益最大化）。 |
 | `--rig-power-cap` | `--tune-mode cap` で使用するリグ全体の GPU 電力上限（W）。KKT によりカード間へ最適配分します。 |
-| `--temp-target` | GPU ごとの目標上限温度（`°C`、既定 `83`）。 |
+| `--temp-target` / `--mem-temp-target` | GPU コア上限温度（`°C`、既定 `83`）および GDDR6X/GDDR7 メモリ上限温度（`°C`、既定 `95`）。 |
 | `--elec-price`、`--revenue-per-th-day` | 1 kWh あたりの電気料金と 1 TH/s あたりの日次収益（同一通貨、`--tune-mode profit` 用）。 |
 | `--mclock`、`--cclock` | メモリまたはコアクロックを MHz 単位で固定します（RTX 50 は `810` 推奨、対応 RTX 30/40/CMP は `405` も選択可）。 |
 | `--coff`、`--moff` | コアとメモリのクロックオフセット（MHz）。単一値またはカンマ区切りリスト（`*` でスキップ）。 |
 | `--oc-delay`、`--pl` | 起動後の適用待機秒数とボード電力上限（W）。クロック・電力制御には `sudo` が必要です。 |
 | `--reset-oc` | クロック固定、オフセット、電力上限を保存値またはドライバー既定値に戻して終了します。 |
 | `--api-control` | Bearer トークン認証付きのライブ設定再計算 API（`POST /v1/autotune/recompute`）を有効化します。 |
+| `--fp8-v4-selftest` | オフラインでネイティブ FP8（`cert_version=4`）Tensor Core ビット一致セルフテストを実行して終了します。 |
 
 ### HiveOS Custom Miner
 
@@ -119,7 +144,7 @@ Flight Sheet で `PRL` とウォレットを選び、マイナーを **Custom** 
 | 項目 | 設定値 |
 | --- | --- |
 | マイナー名（Miner name） | `xenith` |
-| インストール URL | `https://dl.powcoins.ai/xenith/v1.1.0/xenith-1.1.0-hiveos.tar.gz`（または GitHub リリース URL） |
+| インストール URL | `https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz`（または GitHub リリース URL） |
 | アルゴリズム（Hash algorithm） | `pearlhash` |
 | ウォレットとワーカーのテンプレート | `%WAL%.%WORKER_NAME%` |
 | プール URL | `hk.pool.peryn.ai:3333`、`singapore.pool.peryn.ai:3333`（TLS 接続は `tls://hk.pool.peryn.ai:3443`） |
@@ -149,7 +174,7 @@ Flight Sheet で `PRL` とウォレットを選び、マイナーを **Custom** 
         "pass": "x",
         "miner": "xenith",
         "template": "%WAL%.%WORKER_NAME%",
-        "install_url": "https://dl.powcoins.ai/xenith/v1.1.0/xenith-1.1.0-hiveos.tar.gz",
+        "install_url": "https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz",
         "user_config": "--mclock 810"
       },
       "pool_geo": []
@@ -160,7 +185,7 @@ Flight Sheet で `PRL` とウォレットを選び、マイナーを **Custom** 
 
 ### 既存の Linux サービスを更新
 
-`--user` を省略してインストーラーを再実行すると、既存の設定を保持したまま `v1.1.0` へ更新してサービスを再起動します。
+`--user` を省略してインストーラーを再実行すると、既存の設定を保持したまま `v1.1.1` へ更新してサービスを再起動します。
 
 ```sh
 curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
@@ -168,7 +193,7 @@ curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
 
 ## 対応環境と開発手数料
 
-NVIDIA **Blackwell**（`B200 sm_100a`、`RTX 50 / RTX PRO sm_120a`）、**Hopper**（`H200 / H100 sm_90a`）、**Ada Lovelace**（`RTX 40 / L40S / RTX Ada sm_89`）、**Ampere**（`A100 sm_80`、`RTX 30 / RTX A シリーズ sm_86`）に対応しています。対象 OS は x86-64 版 Ubuntu 20.04 / 22.04 / 24.04 LTS と HiveOS です（同梱 ELF バイナリが要求する glibc シンボルは最大 `2.30`）。
+NVIDIA **Blackwell**（`B200 sm_100a`、`RTX 50 / RTX PRO sm_120a`）、**Hopper**（`H200 / H100 sm_90a`）、**Ada Lovelace**（`RTX 40 / L40S / RTX Ada sm_89`）、**Ampere**（`A100 sm_80`、`RTX 30 / RTX A シリーズ sm_86`）に対応しています。対象環境は x86-64 版 Ubuntu 20.04 / 22.04 / 24.04 LTS、HiveOS、および NVIDIA Docker コンテナです（同梱 ELF バイナリが要求する glibc シンボルは最大 `2.30`）。
 
 **0.5% リリース記念開発手数料。** 現在の開発手数料は特別料率の 0.5% です（標準料率の上限は 1.0%、署名付き設定更新の範囲は 0.25%–1.0%）。プール手数料は各プールが別途定めます。
 
