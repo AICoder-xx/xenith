@@ -33,13 +33,13 @@ Identical signed binaries are distributed on both official channels, accompanied
 | File | POWCOINS Mirror | GitHub Release |
 | --- | --- | --- |
 | `xenith-1.1.1-linux-x86_64.tar.zst` | [Download](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst) · [Checksum](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst.sha256) | [Download](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst) · [Checksum](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst.sha256) |
-| `xenith-1.1.1-hiveos.tar.gz` | [Download](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz) · [Checksum](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz.sha256) | [Download](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-hiveos.tar.gz) · [Checksum](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-hiveos.tar.gz.sha256) |
+| `xenith-1.1.1.tar.gz` | [Download](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1.tar.gz) · [Checksum](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1.tar.gz.sha256) | [Download](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1.tar.gz) · [Checksum](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1.tar.gz.sha256) |
 | `install.sh` | [Download](https://powcoins.ai/xenith/install.sh) | [Download](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/install.sh) |
 
 | File | Size | SHA-256 |
 | --- | --- | --- |
 | `xenith-1.1.1-linux-x86_64.tar.zst` | 175.2 MiB | `7f034868629d91c90314ad73fb6c7d8746d0b2820279719e18659def5490d7e3` |
-| `xenith-1.1.1-hiveos.tar.gz` | 197.6 MiB | `48d2bab94727735292c15bfae03b8dcba9316c41be1b44b624e6b99f7af215a2` |
+| `xenith-1.1.1.tar.gz` | 197.6 MiB | `48d2bab94727735292c15bfae03b8dcba9316c41be1b44b624e6b99f7af215a2` |
 | `install.sh` | 999.7 KiB | `ef84f1eb1b8215e349a16b3285991fe631b9480187570fb000b3718e9e86e6da` |
 
 ```sh
@@ -109,7 +109,7 @@ Replace `<YOUR_PRL_WALLET>` with your public Pearl payout address and `rig01` wi
 curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash -s -- \
   --algo pearlhash --url 'tls://hk.pool.peryn.ai:3443' \
   --url 'singapore.pool.peryn.ai:3333' --user '<YOUR_PRL_WALLET>' --worker 'rig01' \
-  --mclock 810 --auto-tune
+  --auto-tune
 ```
 
 Common Auto-Tune modes:
@@ -159,12 +159,12 @@ In **Flight Sheets → Custom → Setup Miner Config** (or copy the JSON below v
 | Field | Value |
 | --- | --- |
 | Miner name | `xenith` |
-| Installation URL | `https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz` (or GitHub Release URL) |
+| Installation URL | `https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1.tar.gz` (or GitHub Release URL) |
 | Hash algorithm | `pearlhash` |
 | Wallet and worker template | `%WAL%.%WORKER_NAME%` |
 | Pool URL | `hk.pool.peryn.ai:3333`, `singapore.pool.peryn.ai:3333` (or `tls://hk.pool.peryn.ai:3443`) |
 | Pass | `x` |
-| Extra config arguments | `--mclock 810 --auto-tune` (or `--auto-tune --tune-mode cap --rig-power-cap 1560`, or manual `--mclock 810 --pl 260 --coff 300`) |
+| Extra config arguments | `--auto-tune` (or `--auto-tune --tune-mode cap --rig-power-cap 1560`, or manual `--mclock 810 --pl 260 --coff 300`) |
 
 [Download the importable Flight Sheet JSON](./hiveos/pearl.json)
 
@@ -189,7 +189,7 @@ In **Flight Sheets → Custom → Setup Miner Config** (or copy the JSON below v
         "pass": "x",
         "miner": "xenith",
         "template": "%WAL%.%WORKER_NAME%",
-        "install_url": "https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz",
+        "install_url": "https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1.tar.gz",
         "user_config": "--mclock 810"
       },
       "pool_geo": []

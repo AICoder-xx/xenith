@@ -33,13 +33,13 @@
 | 파일 | POWCOINS 미러 | GitHub 릴리스 |
 | --- | --- | --- |
 | `xenith-1.1.1-linux-x86_64.tar.zst` | [다운로드](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst) · [체크섬](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst.sha256) | [다운로드](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst) · [체크섬](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst.sha256) |
-| `xenith-1.1.1-hiveos.tar.gz` | [다운로드](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz) · [체크섬](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz.sha256) | [다운로드](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-hiveos.tar.gz) · [체크섬](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-hiveos.tar.gz.sha256) |
+| `xenith-1.1.1.tar.gz` | [다운로드](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1.tar.gz) · [체크섬](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1.tar.gz.sha256) | [다운로드](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1.tar.gz) · [체크섬](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1.tar.gz.sha256) |
 | `install.sh` | [다운로드](https://powcoins.ai/xenith/install.sh) | [다운로드](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/install.sh) |
 
 | 파일 | 크기 | SHA-256 |
 | --- | --- | --- |
 | `xenith-1.1.1-linux-x86_64.tar.zst` | 175.2 MiB | `7f034868629d91c90314ad73fb6c7d8746d0b2820279719e18659def5490d7e3` |
-| `xenith-1.1.1-hiveos.tar.gz` | 197.6 MiB | `48d2bab94727735292c15bfae03b8dcba9316c41be1b44b624e6b99f7af215a2` |
+| `xenith-1.1.1.tar.gz` | 197.6 MiB | `48d2bab94727735292c15bfae03b8dcba9316c41be1b44b624e6b99f7af215a2` |
 | `install.sh` | 999.7 KiB | `ef84f1eb1b8215e349a16b3285991fe631b9480187570fb000b3718e9e86e6da` |
 
 파일 3개와 저장소의 체크섬 목록을 같은 디렉터리에 저장한 뒤 다음 명령을 실행하세요.
@@ -104,7 +104,7 @@ docker run -d --name xenith --restart unless-stopped --gpus all \
 curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash -s -- \
   --algo pearlhash --url 'tls://hk.pool.peryn.ai:3443' \
   --url 'singapore.pool.peryn.ai:3333' --user '<YOUR_PRL_WALLET>' --worker 'rig01' \
-  --mclock 810 --auto-tune
+  --auto-tune
 
 systemctl status xenith --no-pager
 journalctl -u xenith -f
@@ -144,12 +144,12 @@ sudo /opt/xenith/bin/xenith --algo pearlhash \
 | 항목 | 입력값 |
 | --- | --- |
 | 마이너 이름(Miner name) | `xenith` |
-| 설치 URL | `https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz`(또는 GitHub 릴리스 URL) |
+| 설치 URL | `https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1.tar.gz`(또는 GitHub 릴리스 URL) |
 | 해시 알고리즘(Hash algorithm) | `pearlhash` |
 | 지갑 및 워커 템플릿 | `%WAL%.%WORKER_NAME%` |
 | 풀 URL | `hk.pool.peryn.ai:3333`, `singapore.pool.peryn.ai:3333`(TLS 연결은 `tls://hk.pool.peryn.ai:3443`) |
 | 비밀번호(Pass) | `x` |
-| 추가 인수(Extra config arguments) | `--mclock 810 --auto-tune` 권장(전력 상한 모드는 `--auto-tune --tune-mode cap --rig-power-cap 1560`, 수동 예시는 `--mclock 810 --pl 260 --coff 300`). |
+| 추가 인수(Extra config arguments) | `--auto-tune` 권장(전력 상한 모드는 `--auto-tune --tune-mode cap --rig-power-cap 1560`, 수동 예시는 `--mclock 810 --pl 260 --coff 300`). |
 
 [가져오기용 Flight Sheet JSON 다운로드](./hiveos/pearl.json)
 
@@ -174,7 +174,7 @@ sudo /opt/xenith/bin/xenith --algo pearlhash \
         "pass": "x",
         "miner": "xenith",
         "template": "%WAL%.%WORKER_NAME%",
-        "install_url": "https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz",
+        "install_url": "https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1.tar.gz",
         "user_config": "--mclock 810"
       },
       "pool_geo": []

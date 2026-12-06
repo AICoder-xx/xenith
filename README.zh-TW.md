@@ -33,13 +33,13 @@
 | 檔案 | POWCOINS 鏡像站 | GitHub 發行版 |
 | --- | --- | --- |
 | `xenith-1.1.1-linux-x86_64.tar.zst` | [下載](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst) · [校驗檔](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst.sha256) | [下載](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst) · [校驗檔](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst.sha256) |
-| `xenith-1.1.1-hiveos.tar.gz` | [下載](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz) · [校驗檔](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz.sha256) | [下載](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-hiveos.tar.gz) · [校驗檔](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-hiveos.tar.gz.sha256) |
+| `xenith-1.1.1.tar.gz` | [下載](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1.tar.gz) · [校驗檔](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1.tar.gz.sha256) | [下載](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1.tar.gz) · [校驗檔](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1.tar.gz.sha256) |
 | `install.sh` | [下載](https://powcoins.ai/xenith/install.sh) | [下載](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/install.sh) |
 
 | 檔案 | 大小 | SHA-256 |
 | --- | --- | --- |
 | `xenith-1.1.1-linux-x86_64.tar.zst` | 175.2 MiB | `7f034868629d91c90314ad73fb6c7d8746d0b2820279719e18659def5490d7e3` |
-| `xenith-1.1.1-hiveos.tar.gz` | 197.6 MiB | `48d2bab94727735292c15bfae03b8dcba9316c41be1b44b624e6b99f7af215a2` |
+| `xenith-1.1.1.tar.gz` | 197.6 MiB | `48d2bab94727735292c15bfae03b8dcba9316c41be1b44b624e6b99f7af215a2` |
 | `install.sh` | 999.7 KiB | `ef84f1eb1b8215e349a16b3285991fe631b9480187570fb000b3718e9e86e6da` |
 
 將三個檔案與儲存庫的校驗清單放在同一個目錄，執行下列指令：
@@ -104,7 +104,7 @@ docker run -d --name xenith --restart unless-stopped --gpus all \
 curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash -s -- \
   --algo pearlhash --url 'tls://hk.pool.peryn.ai:3443' \
   --url 'singapore.pool.peryn.ai:3333' --user '<YOUR_PRL_WALLET>' --worker 'rig01' \
-  --mclock 810 --auto-tune
+  --auto-tune
 
 systemctl status xenith --no-pager
 journalctl -u xenith -f
@@ -144,12 +144,12 @@ sudo /opt/xenith/bin/xenith --algo pearlhash \
 | 欄位 | 設定值 |
 | --- | --- |
 | 礦工名稱（Miner name） | `xenith` |
-| 安裝網址（Installation URL） | `https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz`（或 GitHub 發行版網址） |
+| 安裝網址（Installation URL） | `https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1.tar.gz`（或 GitHub 發行版網址） |
 | 雜湊演算法（Hash algorithm） | `pearlhash` |
 | 錢包與礦機名稱範本 | `%WAL%.%WORKER_NAME%` |
 | 礦池網址（Pool URL） | `hk.pool.peryn.ai:3333`、`singapore.pool.peryn.ai:3333`（或加密連線 `tls://hk.pool.peryn.ai:3443`） |
 | 密碼（Pass） | `x` |
-| 額外參數（Extra config arguments） | 建議 `--mclock 810 --auto-tune`（或整機限功 `--auto-tune --tune-mode cap --rig-power-cap 1560`，或手動 `--mclock 810 --pl 260 --coff 300`）。 |
+| 額外參數（Extra config arguments） | 建議 `--auto-tune`（或整機限功 `--auto-tune --tune-mode cap --rig-power-cap 1560`，或手動 `--mclock 810 --pl 260 --coff 300`）。 |
 
 [下載可匯入的 Flight Sheet JSON](./hiveos/pearl.json)
 
@@ -174,7 +174,7 @@ sudo /opt/xenith/bin/xenith --algo pearlhash \
         "pass": "x",
         "miner": "xenith",
         "template": "%WAL%.%WORKER_NAME%",
-        "install_url": "https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz",
+        "install_url": "https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1.tar.gz",
         "user_config": "--mclock 810"
       },
       "pool_geo": []

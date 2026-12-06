@@ -33,13 +33,13 @@
 | ファイル | POWCOINS ミラー | GitHub リリース |
 | --- | --- | --- |
 | `xenith-1.1.1-linux-x86_64.tar.zst` | [ダウンロード](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst) · [チェックサム](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst.sha256) | [ダウンロード](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst) · [チェックサム](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-linux-x86_64.tar.zst.sha256) |
-| `xenith-1.1.1-hiveos.tar.gz` | [ダウンロード](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz) · [チェックサム](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz.sha256) | [ダウンロード](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-hiveos.tar.gz) · [チェックサム](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1-hiveos.tar.gz.sha256) |
+| `xenith-1.1.1.tar.gz` | [ダウンロード](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1.tar.gz) · [チェックサム](https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1.tar.gz.sha256) | [ダウンロード](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1.tar.gz) · [チェックサム](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/xenith-1.1.1.tar.gz.sha256) |
 | `install.sh` | [ダウンロード](https://powcoins.ai/xenith/install.sh) | [ダウンロード](https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/install.sh) |
 
 | ファイル | サイズ | SHA-256 |
 | --- | --- | --- |
 | `xenith-1.1.1-linux-x86_64.tar.zst` | 175.2 MiB | `7f034868629d91c90314ad73fb6c7d8746d0b2820279719e18659def5490d7e3` |
-| `xenith-1.1.1-hiveos.tar.gz` | 197.6 MiB | `48d2bab94727735292c15bfae03b8dcba9316c41be1b44b624e6b99f7af215a2` |
+| `xenith-1.1.1.tar.gz` | 197.6 MiB | `48d2bab94727735292c15bfae03b8dcba9316c41be1b44b624e6b99f7af215a2` |
 | `install.sh` | 999.7 KiB | `ef84f1eb1b8215e349a16b3285991fe631b9480187570fb000b3718e9e86e6da` |
 
 3 つのファイルとリポジトリのチェックサム一覧を同じディレクトリに保存し、次のコマンドで照合してください。
@@ -104,7 +104,7 @@ docker run -d --name xenith --restart unless-stopped --gpus all \
 curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash -s -- \
   --algo pearlhash --url 'tls://hk.pool.peryn.ai:3443' \
   --url 'singapore.pool.peryn.ai:3333' --user '<YOUR_PRL_WALLET>' --worker 'rig01' \
-  --mclock 810 --auto-tune
+  --auto-tune
 
 systemctl status xenith --no-pager
 journalctl -u xenith -f
@@ -144,12 +144,12 @@ Flight Sheet で `PRL` とウォレットを選び、マイナーを **Custom** 
 | 項目 | 設定値 |
 | --- | --- |
 | マイナー名（Miner name） | `xenith` |
-| インストール URL | `https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz`（または GitHub リリース URL） |
+| インストール URL | `https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1.tar.gz`（または GitHub リリース URL） |
 | アルゴリズム（Hash algorithm） | `pearlhash` |
 | ウォレットとワーカーのテンプレート | `%WAL%.%WORKER_NAME%` |
 | プール URL | `hk.pool.peryn.ai:3333`、`singapore.pool.peryn.ai:3333`（TLS 接続は `tls://hk.pool.peryn.ai:3443`） |
 | パスワード（Pass） | `x` |
-| 追加引数（Extra config arguments） | `--mclock 810 --auto-tune` を推奨（電力上限指定は `--auto-tune --tune-mode cap --rig-power-cap 1560`、手動設定例は `--mclock 810 --pl 260 --coff 300`）。 |
+| 追加引数（Extra config arguments） | `--auto-tune` を推奨（電力上限指定は `--auto-tune --tune-mode cap --rig-power-cap 1560`、手動設定例は `--mclock 810 --pl 260 --coff 300`）。 |
 
 [インポート用の Flight Sheet JSON をダウンロード](./hiveos/pearl.json)
 
@@ -174,7 +174,7 @@ Flight Sheet で `PRL` とウォレットを選び、マイナーを **Custom** 
         "pass": "x",
         "miner": "xenith",
         "template": "%WAL%.%WORKER_NAME%",
-        "install_url": "https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1-hiveos.tar.gz",
+        "install_url": "https://dl.powcoins.ai/xenith/v1.1.1/xenith-1.1.1.tar.gz",
         "user_config": "--mclock 810"
       },
       "pool_geo": []
