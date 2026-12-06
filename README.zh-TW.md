@@ -135,7 +135,7 @@ sudo /opt/xenith/bin/xenith --algo pearlhash \
 | `--oc-delay`、`--pl` | 啟動後延遲套用秒數與板卡功耗上限（W）。調整時脈及功耗須以 `sudo` 執行。 |
 | `--reset-oc` | 將鎖頻、偏移與功耗上限還原為原有或驅動程式預設值後結束程式。 |
 | `--api-control` | 啟用 Bearer 驗證的即時策略更新介面（`POST /v1/autotune/recompute`）。 |
-| `--fp8-v4-selftest` | 執行離線原生 FP8（`cert_version=4`）Tensor Core 位元級一致性自檢後結束。 |
+| `--enable-cert-v4` | 啟用 `certificate-v4`（PIP-3 FP8）協議預備熱切換（離線自檢可執行 `pearl-5080 --fp8-v4-selftest --out /tmp/v4.json`）。 |
 
 ### HiveOS 自訂礦工
 

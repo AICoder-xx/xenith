@@ -150,7 +150,7 @@ sudo /opt/xenith/bin/xenith --algo pearlhash \
 | `--pl` / `--oc-delay` | Board power limit in Watts and optional post-startup delay in seconds before applying clocks/power. |
 | `--reset-oc` | Restore clocks, offsets, and power limits to saved or driver defaults and exit. |
 | `--api-control` | Enable Bearer-authenticated live policy updates (`POST /v1/autotune/recompute`). |
-| `--fp8-v4-selftest` | Run offline native FP8 (`cert_version=4`) Tensor Core bit-exactness self-test and exit. |
+| `--enable-cert-v4` | Enable standby `certificate-v4` (PIP-3 FP8) Stratum hot-switching (`pearl-5080 --fp8-v4-selftest --out /tmp/v4.json` runs the offline self-test). |
 
 ### HiveOS Custom Miner
 

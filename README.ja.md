@@ -135,7 +135,7 @@ sudo /opt/xenith/bin/xenith --algo pearlhash \
 | `--oc-delay`、`--pl` | 起動後の適用待機秒数とボード電力上限（W）。クロック・電力制御には `sudo` が必要です。 |
 | `--reset-oc` | クロック固定、オフセット、電力上限を保存値またはドライバー既定値に戻して終了します。 |
 | `--api-control` | Bearer トークン認証付きのライブ設定再計算 API（`POST /v1/autotune/recompute`）を有効化します。 |
-| `--fp8-v4-selftest` | オフラインでネイティブ FP8（`cert_version=4`）Tensor Core ビット一致セルフテストを実行して終了します。 |
+| `--enable-cert-v4` | `certificate-v4`（PIP-3 FP8）スタンバイ自動切り替えを有効化します（単体セルフテストは `pearl-5080 --fp8-v4-selftest --out /tmp/v4.json`）。 |
 
 ### HiveOS Custom Miner
 
