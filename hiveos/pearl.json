@@ -1,0 +1,27 @@
+{
+  "name": "PRL_XENITH_CUSTOM",
+  "isFavorite": false,
+  "items": [
+    {
+      "coin": "PRL",
+      "pool_ssl": false,
+      "pool_urls": [
+        "hk.pool.peryn.ai:3333",
+        "singapore.pool.peryn.ai:3333"
+      ],
+      "dpool_ssl": false,
+      "miner": "custom",
+      "miner_alt": "xenith",
+      "miner_config": {
+        "url": "hk.pool.peryn.ai:3333\nsingapore.pool.peryn.ai:3333",
+        "algo": "pearlhash",
+        "pass": "x",
+        "miner": "xenith",
+        "template": "%WAL%.%WORKER_NAME%",
+        "install_url": "https://dl.powcoins.ai/xenith/v1.0.1/xenith-1.0.1-hiveos.tar.gz",
+        "user_config": "--mclock 810"
+      },
+      "pool_geo": []
+    }
+  ]
+}

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Xenith 1.0.0 Linux installer
+# Xenith 1.0.1 Linux installer
 set -euo pipefail
-release=xenith-1.0.0-linux-x86_64.tar.zst
-base=${XENITH_BASE_URL:-https://dl.powcoins.ai/xenith/v1.0.0}
+release=xenith-1.0.1-linux-x86_64.tar.zst
+base=${XENITH_BASE_URL:-https://dl.powcoins.ai/xenith/v1.0.1}
 url=${XENITH_DOWNLOAD_URL:-"$base/$release"}
-digest=${XENITH_SHA256:-056fe2be81b6656fd46ae857c826d7897a3f00a1deca0077573869f442e1e5b0}
+digest=${XENITH_SHA256:-9fa1bfe42d3075c37ae00cb73a9e1cb980d64bcb7cfc33315c99c97e8af2e8d6}
 dest=/opt/xenith
 conf=/etc/xenith
 logdir=/var/log/xenith
@@ -14,13 +14,14 @@ unit=/etc/systemd/system/xenith.service
 fail() { printf '[Xenith] %s\n' "$*" >&2; exit 1; }
 pools=()
 wallet='' worker='' password=x devices=auto port=4068 insecure=false
-mclock='' cclock='' pl='' archive='' foreground=false uninstall=false
+mclock='' cclock='' pl='' coff='' moff='' oc_delay='' hashrate_avg='' exit_on_error=false archive='' foreground=false uninstall=false
 while (($#)); do
   case "$1" in
+    --exit-on-error) exit_on_error=true; shift; continue ;;
     --tls-insecure) insecure=true; shift; continue ;;
     --foreground) foreground=true; shift; continue ;;
     --uninstall) uninstall=true; shift; continue ;;
-    -o|--pool|--url|-u|--user|--wallet|-w|--worker|-p|--pass|--password|-d|--devices|--mclock|--lmc|--cclock|--lgc|--pl|--api-port|--archive|-a|--algo)
+    -o|--pool|--url|-u|--user|--wallet|-w|--worker|-p|--pass|--password|-d|--devices|--mclock|--lmc|--cclock|--lgc|--pl|--coff|--moff|--oc-delay|--hashrate-avg|--api-port|--archive|-a|--algo)
       (($# >= 2)) || fail "$1 requires a value" ;;
     *) fail "Unknown option (see release usage)" ;;
   esac
@@ -33,6 +34,10 @@ while (($#)); do
     --mclock|--lmc) mclock=$2 ;;
     --cclock|--lgc) cclock=$2 ;;
     --pl) pl=$2 ;;
+    --coff) coff=$2 ;;
+    --moff) moff=$2 ;;
+    --oc-delay) oc_delay=$2 ;;
+    --hashrate-avg) hashrate_avg=$2 ;;
     --api-port) port=$2 ;;
     --archive) archive=$2 ;;
     -a|--algo) [[ $2 == pearlhash ]] || fail 'Unsupported algorithm' ;;
@@ -13302,12 +13307,12 @@ if [[ -n $wallet ]]; then
   (
     umask 077
     exec > "$stage/config.json"
-    printf '{"algo":"pearlhash","api_host":"127.0.0.1","api_port":%d,"tls_insecure":%s,"pools":[' "$((10#$port))" "$insecure"
+    printf '{"algo":"pearlhash","api_host":"127.0.0.1","api_port":%d,"tls_insecure":%s,"exit_on_error":%s,"pools":[' "$((10#$port))" "$insecure" "$exit_on_error"
     sep=''
     for pool in "${pools[@]}"; do printf '%s' "$sep"; json_string "$pool"; sep=,; done
     printf ']'
-    for key in wallet password devices worker mclock cclock pl; do
-      case "$key" in worker|mclock|cclock|pl) [[ -n ${!key} ]] || continue ;; esac
+    for key in wallet password devices worker mclock cclock pl coff moff oc_delay hashrate_avg; do
+      case "$key" in worker|mclock|cclock|pl|coff|moff|oc_delay|hashrate_avg) [[ -n ${!key} ]] || continue ;; esac
       printf ',"%s":' "$key"
       json_string "${!key}"
     done

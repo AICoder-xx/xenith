@@ -1,6 +1,6 @@
 # Third-party notices
 
-Xenith v1.0.0 distributes the following components with the Linux and HiveOS packages. Paths below start at the miner installation directory. The HiveOS archive places that directory under `xenith/`. The proprietary Xenith license applies to Xenith's own components. Third-party copyright notices, license grants and exceptions remain effective under their respective terms.
+Xenith distributes the following components with the Linux and HiveOS packages. Paths below start at the miner installation directory. The HiveOS archive places that directory under `xenith/`. The proprietary Xenith license applies to Xenith's own components. Third-party copyright notices, license grants and exceptions remain effective under their respective terms.
 
 ## Mining and verification
 
