@@ -1,6 +1,6 @@
 {
-  "name": "Xenith v1.1.1 — Pearl (PRL) NVIDIA Auto-Tune & B200/H200/H100 Miner",
-  "image": "ghcr.io/aicoder-xx/xenith:1.1.1",
+  "name": "Xenith v1.1.2 — Pearl (PRL) NVIDIA Auto-Tune & B200/H200/H100 Miner",
+  "image": "ghcr.io/aicoder-xx/xenith:1.1.2",
   "runtype": "args",
   "disk_space_gb": 8,
   "env": {
@@ -10,6 +10,7 @@
     "WORKER": "auto",
     "POOL": "tls://hk.pool.peryn.ai:3443",
     "BACKUP_POOL": "singapore.pool.peryn.ai:3333",
+    "PROXY": "",
     "AUTO_TUNE": "1",
     "TUNE_MODE": "efficiency",
     "TEMP_TARGET": "83",

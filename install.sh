@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Xenith 1.1.1 Linux installer
+# Xenith 1.1.2 Linux installer
 set -euo pipefail
-release=xenith-1.1.1-linux-x86_64.tar.zst
-base=${XENITH_BASE_URL:-https://dl.powcoins.ai/xenith/v1.1.1}
+release=xenith-1.1.2-linux-x86_64.tar.zst
+base=${XENITH_BASE_URL:-https://dl.powcoins.ai/xenith/v1.1.2}
 url=${XENITH_DOWNLOAD_URL:-"$base/$release"}
-digest=${XENITH_SHA256:-7f034868629d91c90314ad73fb6c7d8746d0b2820279719e18659def5490d7e3}
+digest=${XENITH_SHA256:-1a89f0b820c51ac39afd5691bd3ea16c2275c4d38c61ee8a56afad623765bfbc}
 dest=/opt/xenith
 conf=/etc/xenith
 logdir=/var/log/xenith
@@ -13,10 +13,10 @@ unit=/etc/systemd/system/xenith.service
 
 fail() { printf '[Xenith] %s\n' "$*" >&2; exit 1; }
 pools=()
-wallet='' worker='' password=x devices=auto port=4068 insecure=false
-mclock='' cclock='' pl='' coff='' moff='' oc_delay='' hashrate_avg='' exit_on_error=false archive='' foreground=false uninstall=false
-auto_tune=false re_tune=false api_control=false tune_stock_clocks=false preserve_external_clocks=false
-tune_profile='' tune_mode='' rig_power_cap='' temp_target='' elec_price='' revenue_per_th_day='' slot_overhead_w='' psu_efficiency='' api_key=''
+wallet='' worker='' password=x devices=auto port=4068 insecure=false proxy=''
+mclock='' cclock='' pl='' coff='' moff='' oc_delay='' hashrate_avg='' difficulty='' compression='' exit_on_error=false archive='' foreground=false uninstall=false
+auto_tune=false re_tune=false api_control=false tune_stock_clocks=false preserve_external_clocks=false enable_cert_v4=false
+tune_profile='' tune_mode='' rig_power_cap='' temp_target='' mem_temp_target='' elec_price='' revenue_per_th_day='' slot_overhead_w='' psu_efficiency='' api_key=''
 while (($#)); do
   case "$1" in
     --auto-tune) auto_tune=true; shift; continue ;;
@@ -24,11 +24,12 @@ while (($#)); do
     --preserve-external-clocks) preserve_external_clocks=true; shift; continue ;;
     --re-tune) auto_tune=true; re_tune=true; shift; continue ;;
     --api-control) api_control=true; shift; continue ;;
+    --enable-cert-v4) enable_cert_v4=true; shift; continue ;;
     --exit-on-error) exit_on_error=true; shift; continue ;;
     --tls-insecure) insecure=true; shift; continue ;;
     --foreground) foreground=true; shift; continue ;;
     --uninstall) uninstall=true; shift; continue ;;
-    -o|--pool|--url|-u|--user|--wallet|-w|--worker|-p|--pass|--password|-d|--devices|--mclock|--lmc|--cclock|--lgc|--pl|--coff|--moff|--oc-delay|--hashrate-avg|--api-port|--archive|--tune-mode|--tune-profile|--rig-power-cap|--temp-target|--elec-price|--revenue-per-th-day|--slot-overhead-w|--psu-efficiency|--api-key|-a|--algo)
+    -o|--pool|--url|-u|--user|--wallet|-w|--worker|-p|--pass|--password|-d|--devices|-x|--proxy|--socks5|--mclock|--lmc|--cclock|--lgc|--pl|--coff|--moff|--oc-delay|--hashrate-avg|--difficulty|--compression|--api-port|--archive|--tune-mode|--tune-profile|--rig-power-cap|--temp-target|--mem-temp-target|--elec-price|--revenue-per-th-day|--slot-overhead-w|--psu-efficiency|--api-key|-a|--algo)
       (($# >= 2)) || fail "$1 requires a value" ;;
     *) fail "Unknown option (see release usage)" ;;
   esac
@@ -38,6 +39,7 @@ while (($#)); do
     -w|--worker) worker=$2 ;;
     -p|--pass|--password) password=$2 ;;
     -d|--devices) devices=$2 ;;
+    -x|--proxy|--socks5) [[ -n $2 && $2 != *$'\n'* && $2 != *$'\r'* ]] || fail 'Invalid proxy'; proxy=$2 ;;
     --mclock|--lmc) mclock=$2 ;;
     --cclock|--lgc) cclock=$2 ;;
     --pl) pl=$2 ;;
@@ -45,10 +47,16 @@ while (($#)); do
     --moff) moff=$2 ;;
     --oc-delay) oc_delay=$2 ;;
     --hashrate-avg) hashrate_avg=$2 ;;
+    --difficulty)
+      [[ $2 =~ ^[1-9][0-9]*$ ]] || fail '--difficulty requires a positive integer'
+      difficulty=$2 ;;
+    --compression)
+      [[ $2 =~ ^(auto|gzip|zstd|none)$ ]] || fail 'Unsupported --compression'
+      compression=$2 ;;
     --api-port) port=$2 ;;
     --tune-mode|--tune-profile|--api-key)
       key=${1#--}; printf -v "${key//-/_}" '%s' "$2" ;;
-    --rig-power-cap|--temp-target|--elec-price|--revenue-per-th-day|--slot-overhead-w|--psu-efficiency)
+    --rig-power-cap|--temp-target|--mem-temp-target|--elec-price|--revenue-per-th-day|--slot-overhead-w|--psu-efficiency)
       [[ $2 =~ ^(0|[1-9][0-9]*)([.][0-9]+)?([eE][+-]?[0-9]+)?$ ]] || fail "$1 requires a nonnegative number"
       key=${1#--}; printf -v "${key//-/_}" '%s' "$2" ;;
     --archive) archive=$2 ;;
@@ -153,8 +161,18 @@ if [[ -n $archive ]]; then
   archive=$(realpath -e -- "$archive")
 else
   archive=$stage/$release
-  gh_fallback="https://github.com/AICoder-xx/xenith/releases/download/v1.1.1/$release"
-  if command -v curl >/dev/null; then
+  gh_fallback="https://github.com/AICoder-xx/xenith/releases/download/v1.1.2/$release"
+  if [[ -n $proxy ]]; then
+    curl_proxy=$proxy
+    if [[ $curl_proxy != *://* ]]; then
+      curl_proxy="socks5h://$curl_proxy"
+    elif [[ ${curl_proxy,,} == socks5://* ]]; then
+      curl_proxy="socks5h://${curl_proxy#*://}"
+    fi
+    [[ ${curl_proxy,,} == socks5h://* ]] || fail 'Unsupported proxy scheme (use socks5:// or socks5h://)'
+    command -v curl >/dev/null || fail 'curl is required when --proxy is set'
+    curl --proxy "$curl_proxy" -fL --retry 2 --connect-timeout 10 -o "$archive" -- "$url" || curl --proxy "$curl_proxy" -fL --retry 3 --connect-timeout 15 -o "$archive" -- "$gh_fallback"
+  elif command -v curl >/dev/null; then
     curl -fL --retry 2 --connect-timeout 10 -o "$archive" -- "$url" || curl -fL --retry 3 --connect-timeout 15 -o "$archive" -- "$gh_fallback"
   elif command -v wget >/dev/null; then
     wget -q -O "$archive" -- "$url" || wget -q -O "$archive" -- "$gh_fallback"
@@ -13325,18 +13343,18 @@ if [[ -n $wallet ]]; then
     sep=''
     for pool in "${pools[@]}"; do printf '%s' "$sep"; json_string "$pool"; sep=,; done
     printf ']'
-    for key in wallet password devices worker mclock cclock pl coff moff oc_delay hashrate_avg; do
-      case "$key" in worker|mclock|cclock|pl|coff|moff|oc_delay|hashrate_avg) [[ -n ${!key} ]] || continue ;; esac
+    for key in wallet password devices worker proxy compression mclock cclock pl coff moff oc_delay hashrate_avg; do
+      case "$key" in worker|proxy|compression|mclock|cclock|pl|coff|moff|oc_delay|hashrate_avg) [[ -n ${!key} ]] || continue ;; esac
       printf ',"%s":' "$key"
       json_string "${!key}"
     done
-    for key in auto_tune re_tune api_control tune_stock_clocks preserve_external_clocks; do
+    for key in auto_tune re_tune api_control tune_stock_clocks preserve_external_clocks enable_cert_v4; do
       if "${!key}"; then printf ',"%s":true' "$key"; fi
     done
     for key in tune_profile tune_mode api_key; do
       if [[ -n ${!key} ]]; then printf ',"%s":' "$key"; json_string "${!key}"; fi
     done
-    for key in rig_power_cap temp_target elec_price revenue_per_th_day slot_overhead_w psu_efficiency; do
+    for key in rig_power_cap temp_target mem_temp_target difficulty elec_price revenue_per_th_day slot_overhead_w psu_efficiency; do
       if [[ -n ${!key} ]]; then printf ',"%s":%s' "$key" "${!key}"; fi
     done
     printf '}\n'

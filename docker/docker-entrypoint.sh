@@ -19,6 +19,11 @@ fi
 
 WALLET_VAL="${WALLET:-${PRL_ADDRESS:-}}"
 unset WALLET PRL_ADDRESS || true
+PROXY_VAL="${PROXY:-${SOCKS5_PROXY:-${XENITH_SOCKS5_PROXY:-}}}"
+unset PROXY SOCKS5_PROXY || true
+if [[ -n "${PROXY_VAL}" ]]; then
+  export XENITH_SOCKS5_PROXY="${PROXY_VAL}"
+fi
 
 if [[ -z "${WALLET_VAL}" ]]; then
   echo "[Xenith Docker] ERROR: Set -e WALLET=<YOUR_PRL_WALLET> (or pass CLI arguments directly)." >&2

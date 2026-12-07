@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Xenith release version (e.g. 1.1.1)"
+        description: "Xenith release version (e.g. 1.1.2)"
         required: false
-        default: "1.1.1"
+        default: "1.1.2"
 
 permissions:
   contents: read
@@ -28,7 +28,7 @@ jobs:
           if [[ "${GITHUB_REF_TYPE:-}" == "tag" ]]; then
             V="${GITHUB_REF_NAME#v}"
           else
-            V="${{ inputs.version || '1.1.1' }}"
+            V="${{ inputs.version || '1.1.2' }}"
           fi
           SHA="$(awk '/linux-x86_64\.tar\.zst$/ {print $1; exit}' SHA256SUMS.txt)"
           echo "version=${V}" >> "${GITHUB_OUTPUT}"

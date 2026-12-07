@@ -5,10 +5,10 @@ LABEL org.opencontainers.image.title="Xenith Pearl (PRL) GPU Miner" \
       org.opencontainers.image.description="High-efficiency NVIDIA CUDA & Tensor Core PearlHash miner (B200/H200/H100/A100 & RTX 50/40/30) with Per-Die Silicon Auto-Tune" \
       org.opencontainers.image.url="https://powcoins.ai/xenith" \
       org.opencontainers.image.source="https://github.com/AICoder-xx/xenith" \
-      org.opencontainers.image.version="1.1.1"
+      org.opencontainers.image.version="1.1.2"
 
-ARG XENITH_VERSION=1.1.1
-ARG XENITH_SHA256=""
+ARG XENITH_VERSION=1.1.2
+ARG XENITH_SHA256="1a89f0b820c51ac39afd5691bd3ea16c2275c4d38c61ee8a56afad623765bfbc"
 ARG LOCAL_ARCHIVE=""
 
 ENV DEBIAN_FRONTEND=noninteractive \
@@ -17,6 +17,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     CUDA_DEVICE_ORDER=PCI_BUS_ID \
     POOL="tls://hk.pool.peryn.ai:3443" \
     BACKUP_POOL="singapore.pool.peryn.ai:3333" \
+    PROXY="" \
     WALLET="" \
     WORKER="auto" \
     PASS="x" \
@@ -66,6 +67,6 @@ WORKDIR /opt/xenith
 EXPOSE 4068
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=25s --retries=3 \
-  CMD curl -fsS "http://127.0.0.1:${API_PORT:-4068}/" >/dev/null || exit 1
+  CMD bash -c 'p="${API_PORT:-${API_BIND##*:}}"; curl -fsS "http://127.0.0.1:${p:-4068}/" >/dev/null || exit 1'
 
 ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/docker-entrypoint.sh"]
