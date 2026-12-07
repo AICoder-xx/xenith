@@ -1,3 +1,7 @@
+High-efficiency NVIDIA CUDA miner for **Pearl (`PRL` / `pearlhash`)** on **Linux**, **HiveOS**, and **Docker**.
+
+New in `v1.1.2`: 1-rig Stratum mux, 12s zero-loss failover, SOCKS5 proxy, PearlHash V3 `zstd` & RTX 40 boost.
+
 [Web Configurator & Benchmarks](https://powcoins.ai/xenith) · Guides: [English](https://github.com/AICoder-xx/xenith/blob/v1.1.2/README.md) · [繁體中文](https://github.com/AICoder-xx/xenith/blob/v1.1.2/README.zh-TW.md) · [日本語](https://github.com/AICoder-xx/xenith/blob/v1.1.2/README.ja.md) · [한국어](https://github.com/AICoder-xx/xenith/blob/v1.1.2/README.ko.md)
 
 ## Choose Your Platform (Downloads)
@@ -6,7 +10,7 @@
 | :--- | :--- | :--- | :--- |
 | **Linux (`x86_64`)**<br>Ubuntu 20.04+ / Debian | [`xenith-1.1.2-linux-x86_64.tar.zst`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.2/xenith-1.1.2-linux-x86_64.tar.zst) · [Mirror](https://dl.powcoins.ai/xenith/v1.1.2/xenith-1.1.2-linux-x86_64.tar.zst) · [`.sha256`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.2/xenith-1.1.2-linux-x86_64.tar.zst.sha256)<br>1-line installer: [`install.sh`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.2/install.sh) · [Mirror](https://powcoins.ai/xenith/install.sh) | 175.9 MiB<br>1000.9 KiB | `1a89f0b820c51ac39afd5691bd3ea16c2275c4d38c61ee8a56afad623765bfbc`<br>`44492784b753f21c9d76f2fd324a9911feaf871599d3df0a1ab7685ad242deb7` |
 | **HiveOS**<br>Custom Miner | [`xenith-1.1.2.tar.gz`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.2/xenith-1.1.2.tar.gz) · [Mirror](https://dl.powcoins.ai/xenith/v1.1.2/xenith-1.1.2.tar.gz) · [`.sha256`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.2/xenith-1.1.2.tar.gz.sha256)<br>*(Named `xenith-1.1.2.tar.gz` as required by HiveOS `custom-get`)* | 197.9 MiB | `067e9b831248a154eb832f7fc3d5d7c35f7988f00146695457820dbfb47038fa` |
-| **Docker & Cloud GPUs**<br>Vast.ai / RunPod / Clore | `ghcr.io/aicoder-xx/xenith:1.1.2` · [Cloud Templates](https://github.com/AICoder-xx/xenith/tree/v1.1.2/docker/templates) | — | *Published after GHCR push* |
+| **Docker & Cloud GPUs**<br>Vast.ai / RunPod / Clore | `ghcr.io/aicoder-xx/xenith:1.1.2` · [Cloud Templates](https://github.com/AICoder-xx/xenith/tree/v1.1.2/docker/templates) | — | `sha256:7c4fbb39674ae27e5cfc587f038784c5ac10a362f530047f67149763ec9e4260` |
 | **Windows 10 / 11** | No standalone `.exe` — run the **Linux** or **Docker** version inside **WSL2 (Ubuntu)** with your standard Windows NVIDIA driver. | — | — |
 
 ---
