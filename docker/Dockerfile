@@ -54,9 +54,11 @@ RUN set -eux; \
       curl -fsSL --retry 3 "https://dl.powcoins.ai/xenith/v${XENITH_VERSION}/xenith-${XENITH_VERSION}-linux-x86_64.tar.zst" -o /tmp/xenith.tar.zst \
       || curl -fsSL --retry 3 "https://github.com/AICoder-xx/xenith/releases/download/v${XENITH_VERSION}/xenith-${XENITH_VERSION}-linux-x86_64.tar.zst" -o /tmp/xenith.tar.zst; \
     fi; \
-    if [ -n "${XENITH_SHA256}" ]; then \
-      echo "${XENITH_SHA256}  /tmp/xenith.tar.zst" | sha256sum -c -; \
+    if [ -z "${XENITH_SHA256}" ]; then \
+      echo "XENITH_SHA256 build-arg is required" >&2; \
+      exit 1; \
     fi; \
+    echo "${XENITH_SHA256}  /tmp/xenith.tar.zst" | sha256sum -c -; \
     tar --zstd -xf /tmp/xenith.tar.zst -C /opt/xenith; \
     ln -sf /opt/xenith/bin/xenith /usr/local/bin/xenith; \
     chmod 0755 /usr/local/bin/docker-entrypoint.sh; \
