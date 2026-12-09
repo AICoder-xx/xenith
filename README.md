@@ -1,6 +1,6 @@
 [English](./README.md) | [繁體中文](./README.zh-TW.md) | [日本語](./README.ja.md) | [한국어](./README.ko.md)
 
-# Xenith v1.1.2
+# Xenith v1.1.3
 
 ![NVIDIA CUDA](https://img.shields.io/badge/GPU-NVIDIA%20CUDA-24648b) ![Linux x86-64](https://img.shields.io/badge/Linux-x86__64-24648b) ![HiveOS Custom Miner](https://img.shields.io/badge/HiveOS-Custom%20Miner-24648b) ![Docker GHCR](https://img.shields.io/badge/Docker-ghcr.io%2Faicoder--xx%2Fxenith-0ea5e9)
 
@@ -12,9 +12,9 @@ High-efficiency NVIDIA CUDA miner for **Pearl (`PRL` / `pearlhash`)** on **Linux
 
 | Platform | Download / Image | Size | SHA-256 |
 | :--- | :--- | :--- | :--- |
-| **Linux (`x86_64`)**<br>Ubuntu 20.04+ / Debian | [`xenith-1.1.2-linux-x86_64.tar.zst`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.2/xenith-1.1.2-linux-x86_64.tar.zst) · [Mirror](https://dl.powcoins.ai/xenith/v1.1.2/xenith-1.1.2-linux-x86_64.tar.zst) · [`.sha256`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.2/xenith-1.1.2-linux-x86_64.tar.zst.sha256)<br>1-line installer: [`install.sh`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.2/install.sh) · [Mirror](https://powcoins.ai/xenith/install.sh) | 175.9 MiB<br>1000.9 KiB | `1a89f0b820c51ac39afd5691bd3ea16c2275c4d38c61ee8a56afad623765bfbc`<br>`44492784b753f21c9d76f2fd324a9911feaf871599d3df0a1ab7685ad242deb7` |
-| **HiveOS**<br>Custom Miner | [`xenith-1.1.2.tar.gz`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.2/xenith-1.1.2.tar.gz) · [Mirror](https://dl.powcoins.ai/xenith/v1.1.2/xenith-1.1.2.tar.gz) · [`.sha256`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.2/xenith-1.1.2.tar.gz.sha256)<br>*(Named `xenith-1.1.2.tar.gz` as required by HiveOS `custom-get`)* | 197.9 MiB | `067e9b831248a154eb832f7fc3d5d7c35f7988f00146695457820dbfb47038fa` |
-| **Docker & Cloud GPUs**<br>Vast.ai / RunPod / Clore | `ghcr.io/aicoder-xx/xenith:1.1.2` · [Cloud Templates](./docker/templates/) | — | [RELEASE-v1.1.2.md](./RELEASE-v1.1.2.md) |
+| **Linux (`x86_64`)**<br>Ubuntu 20.04+ / Debian | [`xenith-1.1.3-linux-x86_64.tar.zst`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.3/xenith-1.1.3-linux-x86_64.tar.zst) · [Mirror](https://dl.powcoins.ai/xenith/v1.1.3/xenith-1.1.3-linux-x86_64.tar.zst) · [`.sha256`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.3/xenith-1.1.3-linux-x86_64.tar.zst.sha256)<br>1-line installer: [`install.sh`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.3/install.sh) · [Mirror](https://powcoins.ai/xenith/install.sh) | 176.0 MiB<br>1000.9 KiB | `8c2c72047016906a8605ce3c801c7b97882a06f10d3d31e036b6e399e8b0427b`<br>`aa8b1a2e462d2adc5640df434945e50662eb875e725ed1bfaefa1ea29ecb6888` |
+| **HiveOS**<br>Custom Miner | [`xenith-1.1.3.tar.gz`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.3/xenith-1.1.3.tar.gz) · [Mirror](https://dl.powcoins.ai/xenith/v1.1.3/xenith-1.1.3.tar.gz) · [`.sha256`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.3/xenith-1.1.3.tar.gz.sha256)<br>*(Named `xenith-1.1.3.tar.gz` as required by HiveOS `custom-get`)* | 198.0 MiB | `43efad0cadcd78197868e76aeb6d8cbfe753bfa687a301b14262e249d16f8bf7` |
+| **Docker & Cloud GPUs**<br>Vast.ai / RunPod / Clore | `ghcr.io/aicoder-xx/xenith:1.1.3` · [Cloud Templates](./docker/templates/) | — | [RELEASE-v1.1.3.md](./RELEASE-v1.1.3.md) |
 | **Windows 10 / 11** | No standalone `.exe` — run the **Linux** or **Docker** version inside **WSL2 (Ubuntu)** with your standard Windows NVIDIA driver. | — | — |
 
 Verify downloaded files against [SHA256SUMS.txt](./SHA256SUMS.txt): `sha256sum -c SHA256SUMS.txt`
@@ -48,7 +48,7 @@ Open **Flight Sheets → Custom → Setup Miner Config**, or import [hiveos/pear
 | Field | Value |
 | :--- | :--- |
 | **Miner name** | `xenith` |
-| **Installation URL** | `https://dl.powcoins.ai/xenith/v1.1.2/xenith-1.1.2.tar.gz` (or GitHub Release URL) |
+| **Installation URL** | `https://dl.powcoins.ai/xenith/v1.1.3/xenith-1.1.3.tar.gz` (or GitHub Release URL) |
 | **Hash algorithm** | `pearlhash` |
 | **Wallet & worker template** | `%WAL%.%WORKER_NAME%` |
 | **Pool URL** | `hk.pool.peryn.ai:3333` and `singapore.pool.peryn.ai:3333` (or `tls://hk.pool.peryn.ai:3443`) |
@@ -79,7 +79,7 @@ Open **Flight Sheets → Custom → Setup Miner Config**, or import [hiveos/pear
         "pass": "x",
         "miner": "xenith",
         "template": "%WAL%.%WORKER_NAME%",
-        "install_url": "https://dl.powcoins.ai/xenith/v1.1.2/xenith-1.1.2.tar.gz",
+        "install_url": "https://dl.powcoins.ai/xenith/v1.1.3/xenith-1.1.3.tar.gz",
         "user_config": "--auto-tune"
       },
       "pool_geo": []
@@ -99,7 +99,7 @@ docker run -d --name xenith --restart unless-stopped --gpus all \
   -e POOL='tls://hk.pool.peryn.ai:3443' \
   -e BACKUP_POOL='singapore.pool.peryn.ai:3333' \
   -e AUTO_TUNE='1' \
-  ghcr.io/aicoder-xx/xenith:1.1.2
+  ghcr.io/aicoder-xx/xenith:1.1.3
 ```
 
 One-click cloud templates: [Vast.ai](./docker/templates/vastai-template.json) · [RunPod](./docker/templates/runpod-template.json) · [Clore.ai](./docker/templates/clore-template.json)
@@ -107,7 +107,7 @@ One-click cloud templates: [Vast.ai](./docker/templates/vastai-template.json) ·
 ### Direct CLI & Common Flags
 
 ```sh
-sudo bash ./install.sh --archive ./xenith-1.1.2-linux-x86_64.tar.zst
+sudo bash ./install.sh --archive ./xenith-1.1.3-linux-x86_64.tar.zst
 sudo /opt/xenith/bin/xenith --algo pearlhash \
   --url 'tls://hk.pool.peryn.ai:3443' --url 'singapore.pool.peryn.ai:3333' \
   --user '<YOUR_PRL_WALLET>' --worker 'rig01' --pass 'x' --auto-tune
@@ -117,7 +117,7 @@ sudo /opt/xenith/bin/xenith --algo pearlhash \
 | :--- | :--- |
 | `--url` | Pool endpoint (repeat in priority order for failover; `tls://` enables TLS). |
 | `--user` / `--worker` / `--pass` | Pearl payout address, worker name, and pool password (default `x`). |
-| `-x` / `--proxy` / `--socks5` | Route pool & fee traffic over SOCKS5 (`socks5://host:1080`, RFC 1929 auth & remote DNS supported; fail-closed). |
+| `-x` / `--proxy` / `--socks5` | Route all outbound Stratum & health-probe traffic over SOCKS5 (`socks5://host:1080`, RFC 1929 auth & remote DNS supported; fail-closed). |
 | `--auto-tune` / `--re-tune` | Online per-GPU silicon tuning (cached in `/etc/xenith/autotune.json`); `--re-tune` forces recalibration. |
 | `--tune-mode` | `efficiency` (default), `cap` (with `--rig-power-cap <W>`), or `profit` (with `--elec-price` & `--revenue-per-th-day`). |
 | `--temp-target` / `--mem-temp-target` | Core (`°C`, default `83`) and GDDR6X/GDDR7 VRAM (`°C`, default `95`) thermal ceilings. |
@@ -185,10 +185,11 @@ Measured from share work credited by Peryn Pool after each miner's developer fee
 | [2Miners](https://prl.2miners.com/help) | `asia-prl.2miners.com` | 1818 | 11818 | TCP |
 | [Pearlhash](https://pearlhash.io/coins/pearl) | `pearl-hk-1.pearlhash.io` | 9000 | 9443 | TCP, TLS |
 
-## 5. What's New in v1.1.2
+## 5. What's New in v1.1.3
 
+- **Smooth 30s Local Hashrate Telemetry & Async Stratum TLS Pre-Warming**: Unified per-GPU sliding-window work accounting across high-frequency Stratum job transitions and moved upstream TLS session handshakes onto a non-blocking background thread, eliminating transient rolling-window dips in `:4068`, HiveOS, TUI, and fleet dashboards.
 - **RTX 40 / `4070m` (`sm_89`) Hashrate & Mobile Ada `P5` Protection**: Restores `sm_89` default routing to broadcast-reordered `compact-b8a3` with SM-proportional wave sizing (`<= 400 ms/scan` on `24–46 SM` cards such as `RTX 4070m` / `RTX 4060`), delivering `+6.8%` `TH/s/GHz` under `5s` job rotation vs `v1.1.1`'s `38,016`-row `compact-k6x32` at lower power, and updates HiveOS `pearl.json` + `--auto-tune` memory probing to prevent `-10%` to `-15%` `P5` core-clock drops under `--mclock 810`.
-- **SOCKS5 Proxy Support (`-x` / `--proxy` / `--socks5`)**: Routes all Stratum, recovery probe, and fee/rotation connections via RFC 1928/1929 SOCKS5 with remote DNS (`ATYP=0x03`, zero direct fallback), scrubbing credentials from worker `cmdline`, logs, and TUI (`Proxy: socks5h://***@...`), plus Docker (`-e PROXY=...`) and HiveOS support.
+- **SOCKS5 Proxy Support (`-x` / `--proxy` / `--socks5`)**: Routes all upstream Stratum, failover, and recovery-probe connections via RFC 1928/1929 SOCKS5 with remote DNS (`ATYP=0x03`, zero direct fallback), scrubbing credentials from worker `cmdline`, logs, and TUI (`Proxy: socks5h://***@...`), plus Docker (`-e PROXY=...`) and HiveOS support.
 - **V3 Compressed Proof Fix & `PearlHash.io` Presets**: Scopes `SAFE_EXPANSION_GUARD` to `cert_version=4` so V3 `zstd` proofs stay ~5.3 KB instead of falling back to 3.38 MB uncompressed frames, and updates `pearlhash-tls` / `pearlhash-*-proxy(-tls)` aliases for `pearlhash.io`.
 - **Previous `v1.1.1` Features Retained**: Official Docker/cloud templates, `xenith-<ver>.tar.gz` HiveOS naming, resident NVML with `--mem-temp-target`, live `POOL HR (1h / 6h / 24h)` bar, and standby `certificate-v4` readiness.
 

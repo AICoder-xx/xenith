@@ -1,6 +1,6 @@
 [English](./README.md) | [繁體中文](./README.zh-TW.md) | [日本語](./README.ja.md) | [한국어](./README.ko.md)
 
-# Xenith v1.1.2
+# Xenith v1.1.3
 
 ![NVIDIA CUDA](https://img.shields.io/badge/GPU-NVIDIA%20CUDA-24648b) ![Linux x86-64](https://img.shields.io/badge/Linux-x86__64-24648b) ![HiveOS Custom Miner](https://img.shields.io/badge/HiveOS-Custom%20Miner-24648b) ![Docker GHCR](https://img.shields.io/badge/Docker-ghcr.io%2Faicoder--xx%2Fxenith-0ea5e9)
 
@@ -12,9 +12,9 @@
 
 | 平台環境 | 下載檔案 / 映像檔 | 大小 | SHA-256 |
 | :--- | :--- | :--- | :--- |
-| **Linux (`x86_64`)**<br>Ubuntu 20.04+ / Debian | [`xenith-1.1.2-linux-x86_64.tar.zst`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.2/xenith-1.1.2-linux-x86_64.tar.zst) · [鏡像站](https://dl.powcoins.ai/xenith/v1.1.2/xenith-1.1.2-linux-x86_64.tar.zst) · [`.sha256`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.2/xenith-1.1.2-linux-x86_64.tar.zst.sha256)<br>一鍵安裝腳本：[`install.sh`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.2/install.sh) · [鏡像站](https://powcoins.ai/xenith/install.sh) | 175.9 MiB<br>1000.9 KiB | `1a89f0b820c51ac39afd5691bd3ea16c2275c4d38c61ee8a56afad623765bfbc`<br>`44492784b753f21c9d76f2fd324a9911feaf871599d3df0a1ab7685ad242deb7` |
-| **HiveOS**<br>自訂礦工套件 | [`xenith-1.1.2.tar.gz`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.2/xenith-1.1.2.tar.gz) · [鏡像站](https://dl.powcoins.ai/xenith/v1.1.2/xenith-1.1.2.tar.gz) · [`.sha256`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.2/xenith-1.1.2.tar.gz.sha256)<br>*(依 HiveOS `custom-get` 規範命名為 `xenith-1.1.2.tar.gz`)* | 197.9 MiB | `067e9b831248a154eb832f7fc3d5d7c35f7988f00146695457820dbfb47038fa` |
-| **Docker 與雲算力**<br>Vast.ai / RunPod / Clore | `ghcr.io/aicoder-xx/xenith:1.1.2` · [雲平台範本](./docker/templates/) | — | [RELEASE-v1.1.2.md](./RELEASE-v1.1.2.md) |
+| **Linux (`x86_64`)**<br>Ubuntu 20.04+ / Debian | [`xenith-1.1.3-linux-x86_64.tar.zst`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.3/xenith-1.1.3-linux-x86_64.tar.zst) · [鏡像站](https://dl.powcoins.ai/xenith/v1.1.3/xenith-1.1.3-linux-x86_64.tar.zst) · [`.sha256`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.3/xenith-1.1.3-linux-x86_64.tar.zst.sha256)<br>一鍵安裝腳本：[`install.sh`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.3/install.sh) · [鏡像站](https://powcoins.ai/xenith/install.sh) | 176.0 MiB<br>1000.9 KiB | `8c2c72047016906a8605ce3c801c7b97882a06f10d3d31e036b6e399e8b0427b`<br>`aa8b1a2e462d2adc5640df434945e50662eb875e725ed1bfaefa1ea29ecb6888` |
+| **HiveOS**<br>自訂礦工套件 | [`xenith-1.1.3.tar.gz`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.3/xenith-1.1.3.tar.gz) · [鏡像站](https://dl.powcoins.ai/xenith/v1.1.3/xenith-1.1.3.tar.gz) · [`.sha256`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.3/xenith-1.1.3.tar.gz.sha256)<br>*(依 HiveOS `custom-get` 規範命名為 `xenith-1.1.3.tar.gz`)* | 198.0 MiB | `43efad0cadcd78197868e76aeb6d8cbfe753bfa687a301b14262e249d16f8bf7` |
+| **Docker 與雲算力**<br>Vast.ai / RunPod / Clore | `ghcr.io/aicoder-xx/xenith:1.1.3` · [雲平台範本](./docker/templates/) | — | [RELEASE-v1.1.3.md](./RELEASE-v1.1.3.md) |
 | **Windows 10 / 11** | 暫無原生 `.exe` —— 請安裝標準 Windows NVIDIA 驅動後，於 **WSL2 (Ubuntu)** 或 Docker Desktop 中執行 Linux 版本。 | — | — |
 
 下載後可搭配 [SHA256SUMS.txt](./SHA256SUMS.txt) 校驗完整性：`sha256sum -c SHA256SUMS.txt`
@@ -48,7 +48,7 @@ curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
 | 欄位 | 設定值 |
 | :--- | :--- |
 | **礦工名稱（Miner name）** | `xenith` |
-| **安裝網址（Installation URL）** | `https://dl.powcoins.ai/xenith/v1.1.2/xenith-1.1.2.tar.gz`（或 GitHub 發行版網址） |
+| **安裝網址（Installation URL）** | `https://dl.powcoins.ai/xenith/v1.1.3/xenith-1.1.3.tar.gz`（或 GitHub 發行版網址） |
 | **雜湊演算法（Hash algorithm）** | `pearlhash` |
 | **錢包與礦機範本** | `%WAL%.%WORKER_NAME%` |
 | **礦池網址（Pool URL）** | `hk.pool.peryn.ai:3333`、`singapore.pool.peryn.ai:3333`（或加密連線 `tls://hk.pool.peryn.ai:3443`） |
@@ -79,7 +79,7 @@ curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
         "pass": "x",
         "miner": "xenith",
         "template": "%WAL%.%WORKER_NAME%",
-        "install_url": "https://dl.powcoins.ai/xenith/v1.1.2/xenith-1.1.2.tar.gz",
+        "install_url": "https://dl.powcoins.ai/xenith/v1.1.3/xenith-1.1.3.tar.gz",
         "user_config": "--auto-tune"
       },
       "pool_geo": []
@@ -99,7 +99,7 @@ docker run -d --name xenith --restart unless-stopped --gpus all \
   -e POOL='tls://hk.pool.peryn.ai:3443' \
   -e BACKUP_POOL='singapore.pool.peryn.ai:3333' \
   -e AUTO_TUNE='1' \
-  ghcr.io/aicoder-xx/xenith:1.1.2
+  ghcr.io/aicoder-xx/xenith:1.1.3
 ```
 
 雲平台一鍵匯入範本：[Vast.ai](./docker/templates/vastai-template.json) · [RunPod](./docker/templates/runpod-template.json) · [Clore.ai](./docker/templates/clore-template.json)
@@ -107,7 +107,7 @@ docker run -d --name xenith --restart unless-stopped --gpus all \
 ### 命令列直接執行與常用參數
 
 ```sh
-sudo bash ./install.sh --archive ./xenith-1.1.2-linux-x86_64.tar.zst
+sudo bash ./install.sh --archive ./xenith-1.1.3-linux-x86_64.tar.zst
 sudo /opt/xenith/bin/xenith --algo pearlhash \
   --url 'tls://hk.pool.peryn.ai:3443' --url 'singapore.pool.peryn.ai:3333' \
   --user '<YOUR_PRL_WALLET>' --worker 'rig01' --pass 'x' --auto-tune
@@ -117,7 +117,7 @@ sudo /opt/xenith/bin/xenith --algo pearlhash \
 | :--- | :--- |
 | `--url` | 礦池位址（重複填寫可設定備援礦池；`tls://` 啟用加密連線）。 |
 | `--user` / `--worker` / `--pass` | Pearl 收款地址、礦機名稱與礦池密碼（預設 `x`）。 |
-| `-x` / `--proxy` / `--socks5` | 透過 SOCKS5 代理轉發礦池與費率連線（`socks5://host:1080`，支援 RFC 1929 帳密驗證與遠端 DNS 解析，失敗不直連回退）。 |
+| `-x` / `--proxy` / `--socks5` | 透過 SOCKS5 代理轉發所有對外 Stratum 與健康檢查連線（`socks5://host:1080`，支援 RFC 1929 帳密驗證與遠端 DNS 解析，失敗不直連回退）。 |
 | `--auto-tune` / `--re-tune` | 啟用逐卡體質自動尋優並快取至 `/etc/xenith/autotune.json`；`--re-tune` 強制重新標定。 |
 | `--tune-mode` | `efficiency`（預設省電）、`cap`（搭配 `--rig-power-cap <W>` 整機限功）或 `profit`（搭配 `--elec-price` 與 `--revenue-per-th-day`）。 |
 | `--temp-target` / `--mem-temp-target` | 核心溫度上限（`°C`，預設 `83`）與 GDDR6X/GDDR7 記憶體結溫上限（`°C`，預設 `95`）。 |
@@ -185,8 +185,9 @@ sudo /opt/xenith/bin/xenith --algo pearlhash \
 | [2Miners](https://prl.2miners.com/help) | `asia-prl.2miners.com` | 1818 | 11818 | TCP |
 | [Pearlhash](https://pearlhash.io/coins/pearl) | `pearl-hk-1.pearlhash.io` | 9000 | 9443 | TCP, TLS |
 
-## 5. v1.1.2 更新重點
+## 5. v1.1.3 更新重點
 
+- **30 秒滑動視窗算力平滑統計與背景非同步 TLS 預熱**：統一跨高頻任務輪轉的單卡完成工作量取樣，並將上游 Stratum TLS 連線交握移至獨立背景執行緒預熱，消除 `:4068`、HiveOS、TUI 與叢集面板中的瞬時算力抖動。
 - **RTX 40／`4070m`（`sm_89`）算力與行動端 `P5` 降頻防護**：將 `sm_89` 預設核心恢復為帶廣播重排的 `compact-b8a3`，並為 `24–46 SM` 顯卡（`RTX 4070m` / `RTX 4060`）按 SM 比例縮放單輪掃描規模（`<= 400 ms/scan`），在 `5s` 換塊輪轉下比 `v1.1.1` 的 `38,016` 列 `compact-k6x32` 取得 `+6.8%` `TH/s/GHz` 提升且功耗更低；同時更新 HiveOS `pearl.json` 與 `--auto-tune` 避免 `--mclock 810` 導致行動端／工作站 Ada 顯卡掉入 `-10%`–`-15%` 的 `P5` 低頻狀態。
 - **SOCKS5 代理隧道（`-x` / `--proxy` / `--socks5`）**：全面支援 RFC 1928/1929 帳密驗證與遠端 DNS 解析（`ATYP=0x03`，嚴格失敗關閉不直連），自動遮罩日誌／TUI（`Proxy: socks5h://***@...`）與子程序命令列敏感憑證，同步支援 Docker（`-e PROXY=...`）與 HiveOS。
 - **V3 壓縮守衛修復與 `PearlHash.io` 預設優化**：將 `SAFE_EXPANSION_GUARD` 限定於 `cert_version=4`，解決 V3 `zstd` 證明回退 3.38 MB 未壓縮封包的問題，並更新 `pearlhash-tls`／`pearlhash-*-proxy(-tls)` 別名適配 `pearlhash.io`。

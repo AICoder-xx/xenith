@@ -1,6 +1,6 @@
 [English](./README.md) | [繁體中文](./README.zh-TW.md) | [日本語](./README.ja.md) | [한국어](./README.ko.md)
 
-# Xenith v1.1.2
+# Xenith v1.1.3
 
 ![NVIDIA CUDA](https://img.shields.io/badge/GPU-NVIDIA%20CUDA-24648b) ![Linux x86-64](https://img.shields.io/badge/Linux-x86__64-24648b) ![HiveOS Custom Miner](https://img.shields.io/badge/HiveOS-Custom%20Miner-24648b) ![Docker GHCR](https://img.shields.io/badge/Docker-ghcr.io%2Faicoder--xx%2Fxenith-0ea5e9)
 
@@ -12,9 +12,9 @@
 
 | 環境・OS | ファイル / イメージ | サイズ | SHA-256 |
 | :--- | :--- | :--- | :--- |
-| **Linux (`x86_64`)**<br>Ubuntu 20.04+ / Debian | [`xenith-1.1.2-linux-x86_64.tar.zst`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.2/xenith-1.1.2-linux-x86_64.tar.zst) · [ミラー](https://dl.powcoins.ai/xenith/v1.1.2/xenith-1.1.2-linux-x86_64.tar.zst) · [`.sha256`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.2/xenith-1.1.2-linux-x86_64.tar.zst.sha256)<br>自動インストーラー：[`install.sh`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.2/install.sh) · [ミラー](https://powcoins.ai/xenith/install.sh) | 175.9 MiB<br>1000.9 KiB | `1a89f0b820c51ac39afd5691bd3ea16c2275c4d38c61ee8a56afad623765bfbc`<br>`44492784b753f21c9d76f2fd324a9911feaf871599d3df0a1ab7685ad242deb7` |
-| **HiveOS**<br>Custom Miner | [`xenith-1.1.2.tar.gz`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.2/xenith-1.1.2.tar.gz) · [ミラー](https://dl.powcoins.ai/xenith/v1.1.2/xenith-1.1.2.tar.gz) · [`.sha256`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.2/xenith-1.1.2.tar.gz.sha256)<br>*(HiveOS `custom-get` の仕様に合わせた `xenith-1.1.2.tar.gz` 形式)* | 197.9 MiB | `067e9b831248a154eb832f7fc3d5d7c35f7988f00146695457820dbfb47038fa` |
-| **Docker・クラウド GPU**<br>Vast.ai / RunPod / Clore | `ghcr.io/aicoder-xx/xenith:1.1.2` · [クラウドテンプレート](./docker/templates/) | — | [RELEASE-v1.1.2.md](./RELEASE-v1.1.2.md) |
+| **Linux (`x86_64`)**<br>Ubuntu 20.04+ / Debian | [`xenith-1.1.3-linux-x86_64.tar.zst`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.3/xenith-1.1.3-linux-x86_64.tar.zst) · [ミラー](https://dl.powcoins.ai/xenith/v1.1.3/xenith-1.1.3-linux-x86_64.tar.zst) · [`.sha256`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.3/xenith-1.1.3-linux-x86_64.tar.zst.sha256)<br>自動インストーラー：[`install.sh`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.3/install.sh) · [ミラー](https://powcoins.ai/xenith/install.sh) | 176.0 MiB<br>1000.9 KiB | `8c2c72047016906a8605ce3c801c7b97882a06f10d3d31e036b6e399e8b0427b`<br>`aa8b1a2e462d2adc5640df434945e50662eb875e725ed1bfaefa1ea29ecb6888` |
+| **HiveOS**<br>Custom Miner | [`xenith-1.1.3.tar.gz`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.3/xenith-1.1.3.tar.gz) · [ミラー](https://dl.powcoins.ai/xenith/v1.1.3/xenith-1.1.3.tar.gz) · [`.sha256`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.3/xenith-1.1.3.tar.gz.sha256)<br>*(HiveOS `custom-get` の仕様に合わせた `xenith-1.1.3.tar.gz` 形式)* | 198.0 MiB | `43efad0cadcd78197868e76aeb6d8cbfe753bfa687a301b14262e249d16f8bf7` |
+| **Docker・クラウド GPU**<br>Vast.ai / RunPod / Clore | `ghcr.io/aicoder-xx/xenith:1.1.3` · [クラウドテンプレート](./docker/templates/) | — | [RELEASE-v1.1.3.md](./RELEASE-v1.1.3.md) |
 | **Windows 10 / 11** | ネイティブ `.exe` は未提供です。通常の Windows 用 NVIDIA ドライバーを導入の上、**WSL2 (Ubuntu)** または Docker Desktop 内で Linux 版を実行してください。 | — | — |
 
 チェックサム検証（[SHA256SUMS.txt](./SHA256SUMS.txt)）：`sha256sum -c SHA256SUMS.txt`
@@ -48,7 +48,7 @@ curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
 | 項目 | 設定値 |
 | :--- | :--- |
 | **Miner name** | `xenith` |
-| **Installation URL** | `https://dl.powcoins.ai/xenith/v1.1.2/xenith-1.1.2.tar.gz`（または GitHub リリース URL） |
+| **Installation URL** | `https://dl.powcoins.ai/xenith/v1.1.3/xenith-1.1.3.tar.gz`（または GitHub リリース URL） |
 | **Hash algorithm** | `pearlhash` |
 | **Wallet & worker template** | `%WAL%.%WORKER_NAME%` |
 | **Pool URL** | `hk.pool.peryn.ai:3333`、`singapore.pool.peryn.ai:3333`（TLS は `tls://hk.pool.peryn.ai:3443`） |
@@ -79,7 +79,7 @@ curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
         "pass": "x",
         "miner": "xenith",
         "template": "%WAL%.%WORKER_NAME%",
-        "install_url": "https://dl.powcoins.ai/xenith/v1.1.2/xenith-1.1.2.tar.gz",
+        "install_url": "https://dl.powcoins.ai/xenith/v1.1.3/xenith-1.1.3.tar.gz",
         "user_config": "--auto-tune"
       },
       "pool_geo": []
@@ -99,7 +99,7 @@ docker run -d --name xenith --restart unless-stopped --gpus all \
   -e POOL='tls://hk.pool.peryn.ai:3443' \
   -e BACKUP_POOL='singapore.pool.peryn.ai:3333' \
   -e AUTO_TUNE='1' \
-  ghcr.io/aicoder-xx/xenith:1.1.2
+  ghcr.io/aicoder-xx/xenith:1.1.3
 ```
 
 ワンクリックテンプレート：[Vast.ai](./docker/templates/vastai-template.json) · [RunPod](./docker/templates/runpod-template.json) · [Clore.ai](./docker/templates/clore-template.json)
@@ -107,7 +107,7 @@ docker run -d --name xenith --restart unless-stopped --gpus all \
 ### コマンドライン実行・主なオプション
 
 ```sh
-sudo bash ./install.sh --archive ./xenith-1.1.2-linux-x86_64.tar.zst
+sudo bash ./install.sh --archive ./xenith-1.1.3-linux-x86_64.tar.zst
 sudo /opt/xenith/bin/xenith --algo pearlhash \
   --url 'tls://hk.pool.peryn.ai:3443' --url 'singapore.pool.peryn.ai:3333' \
   --user '<YOUR_PRL_WALLET>' --worker 'rig01' --pass 'x' --auto-tune
@@ -185,8 +185,9 @@ sudo /opt/xenith/bin/xenith --algo pearlhash \
 | [2Miners](https://prl.2miners.com/help) | `asia-prl.2miners.com` | 1818 | 11818 | TCP |
 | [Pearlhash](https://pearlhash.io/coins/pearl) | `pearl-hk-1.pearlhash.io` | 9000 | 9443 | TCP, TLS |
 
-## 5. v1.1.2 の主な変更点
+## 5. v1.1.3 の主な変更点
 
+- **30 秒移動平均ハッシュレート平滑化＆バックグラウンド非同期 TLS ウォームアップ**：高頻度のジョブ切替をまたぐ GPU 完了ワーク集計を一貫化し、上流 Stratum TLS ハンドシェイクを非ブロッキングのバックグラウンドスレッドで事前確立することで、`:4068`・HiveOS・TUI・フリート監視における一時的な表示ゆらぎを解消しました。
 - **RTX 40 / `4070m`（`sm_89`）ハッシュレート＆モバイル Ada `P5` 保護**：`sm_89` の既定エンジンをブロードキャスト再配置付きの `compact-b8a3` に戻し、`24–46 SM` GPU（`RTX 4070m` / `RTX 4060`）向けに SM 数比例のウェーブサイズ（`<= 400 ms/scan`）を導入して、`5s` ブロック切替環境で `v1.1.1` の `38,016` 行 `compact-k6x32` 比 `+6.8%` `TH/s/GHz` 向上・低消費電力化を達成。あわせて HiveOS `pearl.json` と `--auto-tune` を更新し、`--mclock 810` による `-10%`〜`-15%` の `P5` コアクロック低下を防止しました。
 - **SOCKS5 プロキシ対応（`-x` / `--proxy` / `--socks5`）**：RFC 1928/1929 認証とリモート DNS（`ATYP=0x03`・直接接続フォールバックなし）に対応し、子プロセス引数・ログ・TUI 表示（`Proxy: socks5h://***@...`）から認証情報を保護。Docker（`-e PROXY=...`）および HiveOS でも利用可能です。
 - **V3 圧縮ガード修正＆`PearlHash.io` プリセット整備**：`SAFE_EXPANSION_GUARD` を `cert_version=4` のみに限定し、V3 `zstd` 証明が 3.38 MB 非圧縮フレームへフォールバックする不具合を解消。`pearlhash-tls` や `pearlhash-*-proxy(-tls)` エイリアスを更新しました。
