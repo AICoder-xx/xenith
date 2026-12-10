@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Xenith release version (e.g. 1.1.3)"
+        description: "Xenith release version (e.g. 1.1.4)"
         required: false
-        default: "1.1.3"
+        default: "1.1.4"
 
 permissions:
   contents: read
@@ -34,7 +34,7 @@ jobs:
             V="${GITHUB_REF_NAME#v}"
             TAGS="ghcr.io/aicoder-xx/xenith:${V},ghcr.io/aicoder-xx/xenith:latest"
           else
-            V="${INPUT_VERSION:-1.1.3}"
+            V="${INPUT_VERSION:-1.1.4}"
             TAGS="ghcr.io/aicoder-xx/xenith:${V}"
           fi
           if [[ ! "${V}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -113,7 +113,9 @@ jobs:
           ZST="xenith-${V}-linux-x86_64.tar.zst"
           TGZ="xenith-${V}.tar.gz"
           NOTES_ARGS=(--generate-notes)
-          if [[ -f "RELEASE-v${V}.md" ]]; then
+          if [[ -f ".github/releases/RELEASE-v${V}.md" ]]; then
+            NOTES_ARGS=(--notes-file ".github/releases/RELEASE-v${V}.md")
+          elif [[ -f "RELEASE-v${V}.md" ]]; then
             NOTES_ARGS=(--notes-file "RELEASE-v${V}.md")
           fi
           if gh release view "v${V}" >/dev/null 2>&1; then

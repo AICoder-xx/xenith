@@ -1,6 +1,6 @@
 {
-  "name": "Xenith v1.1.3 — Pearl (PRL) NVIDIA Auto-Tune & B200/H200/H100 Miner",
-  "image": "ghcr.io/aicoder-xx/xenith:1.1.3",
+  "name": "Xenith v1.1.4 — Pearl (PRL) NVIDIA Auto-Tune & B200/H200/H100 Miner",
+  "image": "ghcr.io/aicoder-xx/xenith:1.1.4",
   "runtype": "args",
   "disk_space_gb": 8,
   "env": {
