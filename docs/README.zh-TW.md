@@ -1,28 +1,28 @@
 [English](../README.md) | [简体中文](./README.zh-CN.md) | **繁體中文** | [日本語](./README.ja.md) | [한국어](./README.ko.md)
 
-# Xenith v1.1.4
+# Xenith v2.0.0
 
 ![NVIDIA CUDA](https://img.shields.io/badge/GPU-NVIDIA%20CUDA-24648b) ![Linux x86-64](https://img.shields.io/badge/Linux-x86__64-24648b) ![HiveOS Custom Miner](https://img.shields.io/badge/HiveOS-Custom%20Miner-24648b) ![Docker GHCR](https://img.shields.io/badge/Docker-ghcr.io%2Faicoder--xx%2Fxenith-0ea5e9)
 
-針對 **Pearl（`PRL` / `pearlhash`）** 打造的高能效 NVIDIA CUDA 挖礦軟體，支援 Linux `x86_64`、HiveOS 與 Docker，涵蓋 GeForce RTX 50 / 40 / 30 及 B200 / H200 / H100 / A100 顯示卡。
-首發開發費率：**0.5%**（標準費率上限 1.0%）。**[網頁設定工具與即時基準 (powcoins.ai/xenith)](https://powcoins.ai/xenith)** · **[最新發行版](https://github.com/AICoder-xx/xenith/releases/latest)**
+支援 **33 種 GPU PoW 礦幣**（含 **Pearl `PRL` / `pearlhash`**）與同卡空間雙挖（`--dual-coin`）的高能效 NVIDIA CUDA 挖礦軟體，涵蓋 Linux `x86_64`、HiveOS、Docker 與 Windows 10 / 11（`POWCOINS Desktop 2.0.0`），原生適配 GeForce RTX 50 / 40 / 30 及 B200 / H200 / H100 / A100 顯示卡。
+開發者費率：Pearl（`PRL`）維持 **0.5%**，其餘已支援多鏈小幣種為 **2.0%**。**[網頁設定工具與即時基準 (powcoins.ai/xenith)](https://powcoins.ai/xenith)** · **[最新發行版](https://github.com/AICoder-xx/xenith/releases/latest)**
 
 ## 1. 下載
 
 | 平台環境 | 安裝包 / 映像檔 | 大小 |
 | :--- | :--- | :--- |
-| **Linux (`x86_64`)** | [`xenith-1.1.4-linux-x86_64.tar.zst`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.4/xenith-1.1.4-linux-x86_64.tar.zst) · [鏡像站](https://dl.powcoins.ai/xenith/v1.1.4/xenith-1.1.4-linux-x86_64.tar.zst) · [`install.sh`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.4/install.sh) | 24.6 MiB |
-| **HiveOS 自訂礦工** | [`xenith-1.1.4.tar.gz`](https://github.com/AICoder-xx/xenith/releases/download/v1.1.4/xenith-1.1.4.tar.gz) · [鏡像站](https://dl.powcoins.ai/xenith/v1.1.4/xenith-1.1.4.tar.gz) | 31.4 MiB |
-| **Docker 與雲算力** | `ghcr.io/aicoder-xx/xenith:1.1.4` · [雲平台範本](../docker/templates/) | — |
-| **Windows 10 / 11** | 安裝標準 Windows NVIDIA 驅動後，於 **WSL2 (Ubuntu)** 中執行 Linux 版或 Docker 版。 | — |
+| **Linux (`x86_64`)** | [`xenith-2.0.0-linux-x86_64.tar.zst`](https://github.com/AICoder-xx/xenith/releases/download/v2.0.0/xenith-2.0.0-linux-x86_64.tar.zst) · [鏡像站](https://dl.powcoins.ai/xenith/v2.0.0/xenith-2.0.0-linux-x86_64.tar.zst) · [`install.sh`](https://github.com/AICoder-xx/xenith/releases/download/v2.0.0/install.sh) | 37.5 MiB |
+| **HiveOS 自訂礦工** | [`xenith-2.0.0.tar.gz`](https://github.com/AICoder-xx/xenith/releases/download/v2.0.0/xenith-2.0.0.tar.gz) · [鏡像站](https://dl.powcoins.ai/xenith/v2.0.0/xenith-2.0.0.tar.gz) | 45.0 MiB |
+| **Docker 與雲算力** | `ghcr.io/aicoder-xx/xenith:2.0.0` · [雲平台範本](../docker/templates/) | — |
+| **Windows 10 / 11** | **POWCOINS Desktop 2.0.0 (`win64`)** 原生安裝檔與免安裝 ZIP，請至 [GitHub Releases](https://github.com/AICoder-xx/xenith/releases/tag/v2.0.0) 或 [powcoins.ai/xenith](https://powcoins.ai/xenith) 下載。 | — |
 
 <details>
-<summary>SHA-256 校驗碼 (v1.1.4)</summary>
+<summary>SHA-256 校驗碼 (v2.0.0)</summary>
 
 ```text
-7dfbe3417e3c30bc823dccee5a58fe9b8b62834b05720550ef4b913bf83ffa1b  xenith-1.1.4-linux-x86_64.tar.zst
-d0492fe3a1b635d035e3d687bfb02d75b674743177a492c6e94d02206965ebc9  xenith-1.1.4.tar.gz
-49a97337decfb1ade7d3df83dbef6b0822c465ebd4e054644d553802c5f113e4  install.sh
+1c2eda6a1952c0b2bb1183f120cb8542b5bb4bc74326f5f309e9a1d20585445b  xenith-2.0.0-linux-x86_64.tar.zst
+eb33ce727569927e89dbe5a560de040489d9c8f7fd035b6f1f190810a5bed3e7  xenith-2.0.0.tar.gz
+532b2c39b57596ddcd546bdf9bbb122a0675bbf931ecf1787246cfc063002c98  install.sh
 ```
 
 可使用 `sha256sum -c SHA256SUMS.txt` 驗證（[`SHA256SUMS.txt`](../SHA256SUMS.txt)）。
@@ -41,7 +41,7 @@ curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
 ```
 
 **HiveOS 自訂礦工**（[`hiveos/pearl.json`](../hiveos/pearl.json)）：
-- **安裝網址（Installation URL）**：`https://dl.powcoins.ai/xenith/v1.1.4/xenith-1.1.4.tar.gz`
+- **安裝網址（Installation URL）**：`https://dl.powcoins.ai/xenith/v2.0.0/xenith-2.0.0.tar.gz`
 - **演算法（Hash algorithm）**：`pearlhash` · **礦工名稱（Miner name）**：`xenith`
 - **範本（Template）**：`%WAL%.%WORKER_NAME%` · **礦池位址**：`hk.pool.peryn.ai:3333`
 - **額外參數（Extra config arguments）**：`--auto-tune`（或整機限功 `--rig-power-cap <W>`）
@@ -49,7 +49,7 @@ curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
 **Docker 與雲算力**（[Vast.ai](../docker/templates/vastai-template.json) · [RunPod](../docker/templates/runpod-template.json) · [Clore.ai](../docker/templates/clore-template.json)）：
 
 ```sh
-docker run -d --name xenith --restart unless-stopped --gpus all   -e WALLET='<YOUR_PRL_WALLET>' -e WORKER='auto'   -e POOL='tls://hk.pool.peryn.ai:3443' -e BACKUP_POOL='singapore.pool.peryn.ai:3333'   -e AUTO_TUNE='1' ghcr.io/aicoder-xx/xenith:1.1.4
+docker run -d --name xenith --restart unless-stopped --gpus all   -e WALLET='<YOUR_PRL_WALLET>' -e WORKER='auto'   -e POOL='tls://hk.pool.peryn.ai:3443' -e BACKUP_POOL='singapore.pool.peryn.ai:3333'   -e AUTO_TUNE='1' ghcr.io/aicoder-xx/xenith:2.0.0
 ```
 
 ## 3. 常用參數
@@ -83,13 +83,13 @@ docker run -d --name xenith --restart unless-stopped --gpus all   -e WALLET='<YO
 
 完整 38 款顯示卡實測數據與各礦池即時預設請見：**[powcoins.ai/xenith](https://powcoins.ai/xenith)**。
 
-## 5. 更新紀錄 (v1.1.4)
+## 5. 更新紀錄 (v2.0.0)
 
-- （`pearlhash`）最佳化 `--auto-tune` 與 `--rig-power-cap <W>`：混卡礦機功耗分配更精準，熱機穩定後自動微調，同功耗下算力更高。
-- 從 `v1.1.3` 升級可直接沿用既有 `--auto-tune` 設定檔，無須重新測試。
-- Linux / HiveOS 安裝包縮減至約 25–31 MB，更新更快速且降低 4 GB 小記憶體多卡礦機的 RAM 佔用。
-- 修正 RTX 50 / 40 系列鎖定顯存頻率或變更超頻設定時偶發掉卡（`Xid 62`）的問題。
-- 修正多卡礦機停止與重啟緩慢的問題，並依 PCI 匯流排順序固定顯示卡編號。
+- **33 幣種 GPU 挖礦引擎**：新增 33 種 PoW 礦幣原生 CUDA 核心、C99 主機端份額驗證與 17 家合作礦池節點預設（`--coin <id>`）；Pearl（`PRL`）維持 0.5% 開發者費率，其餘已支援小幣種為 2.0%。
+- **同卡空間雙挖（`--dual-coin`）**：支援於單一顯示卡並行排程記憶體頻寬型主幣（`ergo`、`conflux`、`mercatura`、`ravencoin`、`xelis`）與運算型副幣（`quantus`、`proxima`、`parano1d`、`csd_coin`、`midstate`）。
+- **Windows 原生工作站（`POWCOINS Desktop 2.0.0`）**：推出 64 位元 Windows 10 / 11 原生桌面版（`setup.exe` 安裝檔與 `clean.zip` 免安裝版），內建硬體自動偵測與即時淨利切幣防抖。
+- **統一礦池帳戶與多協定容錯**：原生支援 K1Pool（`Kr...`，[快速註冊](https://k1pool.com/invite/7e95852fa3)）與 Kryptex（`krx...` / 信箱，[快速註冊](https://pool.kryptex.com/?ref=f2dbe7c4)）統一帳戶與多區 TLS 備援。
+- 從 `v1.1.x` 升級自動保留 `/etc/xenith/config.json` 與 `/etc/xenith/autotune.json` 調校設定。
 
 ## 6. 支援與授權
 

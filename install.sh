@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Xenith 1.1.4 Linux installer
+# Xenith 2.0.0 Linux installer
 set -euo pipefail
-release=xenith-1.1.4-linux-x86_64.tar.zst
-base=${XENITH_BASE_URL:-https://dl.powcoins.ai/xenith/v1.1.4}
+release=xenith-2.0.0-linux-x86_64.tar.zst
+base=${XENITH_BASE_URL:-https://dl.powcoins.ai/xenith/v2.0.0}
 url=${XENITH_DOWNLOAD_URL:-"$base/$release"}
-digest=${XENITH_SHA256:-7dfbe3417e3c30bc823dccee5a58fe9b8b62834b05720550ef4b913bf83ffa1b}
+digest=${XENITH_SHA256:-1c2eda6a1952c0b2bb1183f120cb8542b5bb4bc74326f5f309e9a1d20585445b}
 dest=/opt/xenith
 conf=/etc/xenith
 logdir=/var/log/xenith
@@ -13,7 +13,9 @@ unit=/etc/systemd/system/xenith.service
 
 fail() { printf '[Xenith] %s\n' "$*" >&2; exit 1; }
 pools=()
+dual_pools=()
 wallet='' worker='' password=x devices=auto port=4068 insecure=false proxy=''
+algo='pearlhash' coin='' dual_coin='' dual_wallet='' dual_pass='' dual_intensity='' dual_split=''
 mclock='' cclock='' pl='' coff='' moff='' oc_delay='' hashrate_avg='' difficulty='' compression='' exit_on_error=false archive='' foreground=false uninstall=false
 auto_tune=false re_tune=false api_control=false tune_stock_clocks=false preserve_external_clocks=false enable_cert_v4=false
 tune_profile='' tune_mode='' rig_power_cap='' temp_target='' mem_temp_target='' elec_price='' revenue_per_th_day='' slot_overhead_w='' psu_efficiency='' api_key=''
@@ -29,7 +31,7 @@ while (($#)); do
     --tls-insecure) insecure=true; shift; continue ;;
     --foreground) foreground=true; shift; continue ;;
     --uninstall) uninstall=true; shift; continue ;;
-    -o|--pool|--url|-u|--user|--wallet|-w|--worker|-p|--pass|--password|-d|--devices|-x|--proxy|--socks5|--mclock|--lmc|--cclock|--lgc|--pl|--coff|--moff|--oc-delay|--hashrate-avg|--difficulty|--compression|--api-port|--archive|--tune-mode|--tune-profile|--rig-power-cap|--temp-target|--mem-temp-target|--elec-price|--revenue-per-th-day|--slot-overhead-w|--psu-efficiency|--api-key|-a|--algo)
+    -o|--pool|--url|-u|--user|--wallet|-w|--worker|-p|--pass|--password|-d|--devices|-x|--proxy|--socks5|--mclock|--lmc|--cclock|--lgc|--pl|--coff|--moff|--oc-delay|--hashrate-avg|--difficulty|--compression|--api-port|--archive|--tune-mode|--tune-profile|--rig-power-cap|--temp-target|--mem-temp-target|--elec-price|--revenue-per-th-day|--slot-overhead-w|--psu-efficiency|--api-key|-a|--algo|--coin|--dual-coin|--dual-pool|--dual-url|--dual-wallet|--dual-user|--dual-pass|--dual-password|--dual-intensity|--dual-split)
       (($# >= 2)) || fail "$1 requires a value" ;;
     *) fail "Unknown option (see release usage)" ;;
   esac
@@ -60,7 +62,30 @@ while (($#)); do
       [[ $2 =~ ^(0|[1-9][0-9]*)([.][0-9]+)?([eE][+-]?[0-9]+)?$ ]] || fail "$1 requires a nonnegative number"
       key=${1#--}; printf -v "${key//-/_}" '%s' "$2" ;;
     --archive) archive=$2 ;;
-    -a|--algo) [[ $2 == pearlhash ]] || fail 'Unsupported algorithm' ;;
+    -a|--algo)
+      [[ $2 =~ ^[A-Za-z0-9_-]{2,32}$ ]] || fail 'Unsupported algorithm'
+      algo=${2,,} ;;
+    --coin)
+      [[ $2 =~ ^[A-Za-z0-9_-]{2,32}$ ]] || fail 'Invalid --coin identifier'
+      coin=${2,,} ;;
+    --dual-coin)
+      [[ $2 =~ ^[A-Za-z0-9_-]{2,32}$ ]] || fail 'Invalid --dual-coin identifier'
+      dual_coin=${2,,} ;;
+    --dual-pool|--dual-url)
+      [[ -n $2 && $2 != *$'\n'* && $2 != *$'\r'* ]] || fail 'Invalid --dual-pool'
+      dual_pools+=("$2") ;;
+    --dual-wallet|--dual-user)
+      [[ -n $2 && $2 != *$'\n'* && $2 != *$'\r'* ]] || fail 'Invalid --dual-wallet'
+      dual_wallet=$2 ;;
+    --dual-pass|--dual-password)
+      [[ $2 != *$'\n'* && $2 != *$'\r'* ]] || fail 'Invalid --dual-pass'
+      dual_pass=$2 ;;
+    --dual-intensity)
+      [[ $2 =~ ^(0([.][0-9]+)?|1([.]0+)?)$ ]] || fail '--dual-intensity must be 0.0..1.0'
+      dual_intensity=$2 ;;
+    --dual-split)
+      [[ $2 =~ ^[1-9][0-9]$ ]] && ((10#$2 >= 10 && 10#$2 <= 90)) || fail '--dual-split must be 10..90'
+      dual_split=$2 ;;
   esac
   shift 2
 done
@@ -161,7 +186,7 @@ if [[ -n $archive ]]; then
   archive=$(realpath -e -- "$archive")
 else
   archive=$stage/$release
-  gh_fallback="https://github.com/AICoder-xx/xenith/releases/download/v1.1.4/$release"
+  gh_fallback="https://github.com/AICoder-xx/xenith/releases/download/v2.0.0/$release"
   if [[ -n $proxy ]]; then
     curl_proxy=$proxy
     if [[ $curl_proxy != *://* ]]; then
@@ -13339,7 +13364,7 @@ if [[ -n $wallet ]]; then
   (
     umask 077
     exec > "$stage/config.json"
-    printf '{"algo":"pearlhash","api_host":"127.0.0.1","api_port":%d,"tls_insecure":%s,"exit_on_error":%s,"pools":[' "$((10#$port))" "$insecure" "$exit_on_error"
+    printf '{"algo":'; json_string "$algo"; printf ',"api_host":"127.0.0.1","api_port":%d,"tls_insecure":%s,"exit_on_error":%s,"pools":[' "$((10#$port))" "$insecure" "$exit_on_error"
     sep=''
     for pool in "${pools[@]}"; do printf '%s' "$sep"; json_string "$pool"; sep=,; done
     printf ']'
@@ -13351,10 +13376,16 @@ if [[ -n $wallet ]]; then
     for key in auto_tune re_tune api_control tune_stock_clocks preserve_external_clocks enable_cert_v4; do
       if "${!key}"; then printf ',"%s":true' "$key"; fi
     done
-    for key in tune_profile tune_mode api_key; do
+    for key in tune_profile tune_mode api_key coin dual_coin dual_wallet dual_pass; do
       if [[ -n ${!key} ]]; then printf ',"%s":' "$key"; json_string "${!key}"; fi
     done
-    for key in rig_power_cap temp_target mem_temp_target difficulty elec_price revenue_per_th_day slot_overhead_w psu_efficiency; do
+    if ((${#dual_pools[@]} > 0)); then
+      printf ',"dual_pools":['
+      dsep=''
+      for dpool in "${dual_pools[@]}"; do printf '%s' "$dsep"; json_string "$dpool"; dsep=,; done
+      printf ']'
+    fi
+    for key in rig_power_cap temp_target mem_temp_target difficulty elec_price revenue_per_th_day slot_overhead_w psu_efficiency dual_intensity dual_split; do
       if [[ -n ${!key} ]]; then printf ',"%s":%s' "$key" "${!key}"; fi
     done
     printf '}\n'

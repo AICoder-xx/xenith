@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Xenith release version (e.g. 1.1.4)"
+        description: "Xenith release version (e.g. 2.0.0)"
         required: false
-        default: "1.1.4"
+        default: "2.0.0"
 
 permissions:
   contents: read
@@ -34,7 +34,7 @@ jobs:
             V="${GITHUB_REF_NAME#v}"
             TAGS="ghcr.io/aicoder-xx/xenith:${V},ghcr.io/aicoder-xx/xenith:latest"
           else
-            V="${INPUT_VERSION:-1.1.4}"
+            V="${INPUT_VERSION:-2.0.0}"
             TAGS="ghcr.io/aicoder-xx/xenith:${V}"
           fi
           if [[ ! "${V}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
