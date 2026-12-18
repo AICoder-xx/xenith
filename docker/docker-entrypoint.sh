@@ -47,8 +47,14 @@ fi
 WORKER_VAL="$(printf '%s' "${WORKER_VAL}" | tr -cd 'A-Za-z0-9_-' | cut -c1-30)"
 [[ -z "${WORKER_VAL}" ]] && WORKER_VAL="rig0"
 
-ARGS=(
-  --algo pearlhash
+COIN_VAL="$(printf '%s' "${COIN:-}" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9_-')"
+ARGS=()
+if [[ -n "${COIN_VAL}" && "${COIN_VAL}" != "pearl" ]]; then
+  ARGS+=(--coin "${COIN_VAL}")
+else
+  ARGS+=(--algo "${ALGO:-pearlhash}")
+fi
+ARGS+=(
   --wallet-stdin
   --worker "${WORKER_VAL}"
   --pass "${PASS:-x}"
@@ -85,10 +91,24 @@ else
   [[ -n "${MOFF:-}" ]] && ARGS+=(--moff "${MOFF}")
 fi
 
+if [[ -n "${DUAL_COIN:-}" ]]; then
+  DUAL_COIN_VAL="$(printf '%s' "${DUAL_COIN}" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9_-')"
+  if [[ -n "${DUAL_COIN_VAL}" ]]; then
+    ARGS+=(--dual-coin "${DUAL_COIN_VAL}")
+    [[ -n "${DUAL_POOL:-}" ]] && ARGS+=(--dual-pool "${DUAL_POOL}")
+    [[ -n "${DUAL_WALLET:-}" ]] && ARGS+=(--dual-wallet "${DUAL_WALLET}")
+  fi
+fi
+
 if [[ -n "${EXTRA_ARGS:-}" ]]; then
   # shellcheck disable=SC2206
-  EXTRA_ARR=(${EXTRA_ARGS})
-  ARGS+=("${EXTRA_ARR[@]}")
+  RAW_EXTRA_ARR=(${EXTRA_ARGS})
+  for tok in "${RAW_EXTRA_ARR[@]}"; do
+    if [[ ( "${tok}" == \'*\' && "${#tok}" -ge 2 ) || ( "${tok}" == \"*\" && "${#tok}" -ge 2 ) ]]; then
+      tok="${tok:1:${#tok}-2}"
+    fi
+    ARGS+=("${tok}")
+  done
 fi
 
 # Pipe wallet via stdin so ps aux / /proc/<pid>/cmdline never exposes payout addresses on shared cloud hosts

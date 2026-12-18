@@ -1,28 +1,28 @@
 [English](../README.md) | [简体中文](./README.zh-CN.md) | **繁體中文** | [日本語](./README.ja.md) | [한국어](./README.ko.md)
 
-# Xenith v2.0.0
+# Xenith v2.0.1
 
 ![NVIDIA CUDA](https://img.shields.io/badge/GPU-NVIDIA%20CUDA-24648b) ![Linux x86-64](https://img.shields.io/badge/Linux-x86__64-24648b) ![HiveOS Custom Miner](https://img.shields.io/badge/HiveOS-Custom%20Miner-24648b) ![Docker GHCR](https://img.shields.io/badge/Docker-ghcr.io%2Faicoder--xx%2Fxenith-0ea5e9)
 
-支援 **33 種 GPU PoW 礦幣**（含 **Pearl `PRL` / `pearlhash`**）與同卡空間雙挖（`--dual-coin`）的高能效 NVIDIA CUDA 挖礦軟體，涵蓋 Linux `x86_64`、HiveOS、Docker 與 Windows 10 / 11（`POWCOINS Desktop 2.0.0`），原生適配 GeForce RTX 50 / 40 / 30 及 B200 / H200 / H100 / A100 顯示卡。
+支援 **33 種 GPU PoW 礦幣**（含 **Pearl `PRL` / `pearlhash`**）與同卡空間雙挖（`--dual-coin`）的高能效 NVIDIA CUDA 挖礦軟體，涵蓋 Linux `x86_64`、HiveOS、Docker 與 Windows 10 / 11（`POWCOINS Desktop 2.0.1`），原生適配 GeForce RTX 50 / 40 / 30 及 B200 / H200 / H100 / A100 顯示卡。
 開發者費率：Pearl（`PRL`）維持 **0.5%**，其餘已支援多鏈小幣種為 **2.0%**。**[網頁設定工具與即時基準 (powcoins.ai/xenith)](https://powcoins.ai/xenith)** · **[最新發行版](https://github.com/AICoder-xx/xenith/releases/latest)**
 
 ## 1. 下載
 
 | 平台環境 | 安裝包 / 映像檔 | 大小 |
 | :--- | :--- | :--- |
-| **Linux (`x86_64`)** | [`xenith-2.0.0-linux-x86_64.tar.zst`](https://github.com/AICoder-xx/xenith/releases/download/v2.0.0/xenith-2.0.0-linux-x86_64.tar.zst) · [鏡像站](https://dl.powcoins.ai/xenith/v2.0.0/xenith-2.0.0-linux-x86_64.tar.zst) · [`install.sh`](https://github.com/AICoder-xx/xenith/releases/download/v2.0.0/install.sh) | 37.5 MiB |
-| **HiveOS 自訂礦工** | [`xenith-2.0.0.tar.gz`](https://github.com/AICoder-xx/xenith/releases/download/v2.0.0/xenith-2.0.0.tar.gz) · [鏡像站](https://dl.powcoins.ai/xenith/v2.0.0/xenith-2.0.0.tar.gz) | 45.0 MiB |
-| **Docker 與雲算力** | `ghcr.io/aicoder-xx/xenith:2.0.0` · [雲平台範本](../docker/templates/) | — |
-| **Windows 10 / 11** | **POWCOINS Desktop 2.0.0 (`win64`)** 原生安裝檔與免安裝 ZIP，請至 [GitHub Releases](https://github.com/AICoder-xx/xenith/releases/tag/v2.0.0) 或 [powcoins.ai/xenith](https://powcoins.ai/xenith) 下載。 | — |
+| **Linux (`x86_64`)** | [`xenith-2.0.1-linux-x86_64.tar.zst`](https://github.com/AICoder-xx/xenith/releases/download/v2.0.1/xenith-2.0.1-linux-x86_64.tar.zst) · [鏡像站](https://dl.powcoins.ai/xenith/v2.0.1/xenith-2.0.1-linux-x86_64.tar.zst) · [`install.sh`](https://github.com/AICoder-xx/xenith/releases/download/v2.0.1/install.sh) | 37.6 MiB |
+| **HiveOS 自訂礦工** | [`xenith-2.0.1.tar.gz`](https://github.com/AICoder-xx/xenith/releases/download/v2.0.1/xenith-2.0.1.tar.gz) · [鏡像站](https://dl.powcoins.ai/xenith/v2.0.1/xenith-2.0.1.tar.gz) | 45.1 MiB |
+| **Docker 與雲算力** | `ghcr.io/aicoder-xx/xenith:2.0.1` · [雲平台範本](../docker/templates/) | — |
+| **Windows 10 / 11** | **POWCOINS Desktop 2.0.1 (`win64`)** 原生安裝檔與免安裝 ZIP，請至 [GitHub Releases](https://github.com/AICoder-xx/xenith/releases/tag/v2.0.1) 或 [powcoins.ai/xenith](https://powcoins.ai/xenith) 下載。 | — |
 
 <details>
-<summary>SHA-256 校驗碼 (v2.0.0)</summary>
+<summary>SHA-256 校驗碼 (v2.0.1)</summary>
 
 ```text
-1c2eda6a1952c0b2bb1183f120cb8542b5bb4bc74326f5f309e9a1d20585445b  xenith-2.0.0-linux-x86_64.tar.zst
-eb33ce727569927e89dbe5a560de040489d9c8f7fd035b6f1f190810a5bed3e7  xenith-2.0.0.tar.gz
-532b2c39b57596ddcd546bdf9bbb122a0675bbf931ecf1787246cfc063002c98  install.sh
+d2addac9b5d0c94d1eba7bcc17862021089c38d45b086037575d7d6760ce8eb9  xenith-2.0.1-linux-x86_64.tar.zst
+f2ba6ca4dc8c44698c36fe1e2d1b686577170b34e03ec0da10171821d605c9ef  xenith-2.0.1.tar.gz
+00b06a3bd040dde32a5f3ec534788462dca6f202c8ac89de31b5741c606d7d06  install.sh
 ```
 
 可使用 `sha256sum -c SHA256SUMS.txt` 驗證（[`SHA256SUMS.txt`](../SHA256SUMS.txt)）。
@@ -41,7 +41,7 @@ curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
 ```
 
 **HiveOS 自訂礦工**（[`hiveos/pearl.json`](../hiveos/pearl.json)）：
-- **安裝網址（Installation URL）**：`https://dl.powcoins.ai/xenith/v2.0.0/xenith-2.0.0.tar.gz`
+- **安裝網址（Installation URL）**：`https://dl.powcoins.ai/xenith/v2.0.1/xenith-2.0.1.tar.gz`
 - **演算法（Hash algorithm）**：`pearlhash` · **礦工名稱（Miner name）**：`xenith`
 - **範本（Template）**：`%WAL%.%WORKER_NAME%` · **礦池位址**：`hk.pool.peryn.ai:3333`
 - **額外參數（Extra config arguments）**：`--auto-tune`（或整機限功 `--rig-power-cap <W>`）
@@ -49,7 +49,7 @@ curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
 **Docker 與雲算力**（[Vast.ai](../docker/templates/vastai-template.json) · [RunPod](../docker/templates/runpod-template.json) · [Clore.ai](../docker/templates/clore-template.json)）：
 
 ```sh
-docker run -d --name xenith --restart unless-stopped --gpus all   -e WALLET='<YOUR_PRL_WALLET>' -e WORKER='auto'   -e POOL='tls://hk.pool.peryn.ai:3443' -e BACKUP_POOL='singapore.pool.peryn.ai:3333'   -e AUTO_TUNE='1' ghcr.io/aicoder-xx/xenith:2.0.0
+docker run -d --name xenith --restart unless-stopped --gpus all   -e WALLET='<YOUR_PRL_WALLET>' -e WORKER='auto'   -e POOL='tls://hk.pool.peryn.ai:3443' -e BACKUP_POOL='singapore.pool.peryn.ai:3333'   -e AUTO_TUNE='1' ghcr.io/aicoder-xx/xenith:2.0.1
 ```
 
 ## 3. 常用參數
@@ -83,11 +83,12 @@ docker run -d --name xenith --restart unless-stopped --gpus all   -e WALLET='<YO
 
 完整 38 款顯示卡實測數據與各礦池即時預設請見：**[powcoins.ai/xenith](https://powcoins.ai/xenith)**。
 
-## 5. 更新紀錄 (v2.0.0)
+## 5. 更新紀錄 (v2.0.1)
 
+- **PearlHash 全區域原生 TLS 直連校驗（`tls://`）**：內建 PearlHash 全球 6 大區域節點（`pearl-hk-1`、`pearl-hk-2`、`pearl-sg-1`、`pearl-eu-1`、`pearl-us-1`、`pearl-br-1` 之 `:9443` / `:9444` 連接埠）SPKI 公鑰指紋校驗與標準 WebPKI 優先雙軌驗證，無須 `--tls-insecure` 即可安全直連，並支援主礦池恢復自動回切。
 - **33 幣種 GPU 挖礦引擎**：新增 33 種 PoW 礦幣原生 CUDA 核心、C99 主機端份額驗證與 17 家合作礦池節點預設（`--coin <id>`）；Pearl（`PRL`）維持 0.5% 開發者費率，其餘已支援小幣種為 2.0%。
 - **同卡空間雙挖（`--dual-coin`）**：支援於單一顯示卡並行排程記憶體頻寬型主幣（`ergo`、`conflux`、`mercatura`、`ravencoin`、`xelis`）與運算型副幣（`quantus`、`proxima`、`parano1d`、`csd_coin`、`midstate`）。
-- **Windows 原生工作站（`POWCOINS Desktop 2.0.0`）**：推出 64 位元 Windows 10 / 11 原生桌面版（`setup.exe` 安裝檔與 `clean.zip` 免安裝版），內建硬體自動偵測與即時淨利切幣防抖。
+- **Windows 原生工作站（`POWCOINS Desktop 2.0.1`）**：推出 64 位元 Windows 10 / 11 原生桌面版（`setup.exe` 安裝檔與 `clean.zip` 免安裝版），內建硬體自動偵測與即時淨利切幣防抖。
 - **統一礦池帳戶與多協定容錯**：原生支援 K1Pool（`Kr...`，[快速註冊](https://k1pool.com/invite/7e95852fa3)）與 Kryptex（`krx...` / 信箱，[快速註冊](https://pool.kryptex.com/?ref=f2dbe7c4)）統一帳戶與多區 TLS 備援。
 - 從 `v1.1.x` 升級自動保留 `/etc/xenith/config.json` 與 `/etc/xenith/autotune.json` 調校設定。
 
