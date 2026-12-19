@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Xenith 2.0.1 Linux installer
+# Xenith 2.2.0 Linux installer
 set -euo pipefail
-release=xenith-2.0.1-linux-x86_64.tar.zst
-base=${XENITH_BASE_URL:-https://dl.powcoins.ai/xenith/v2.0.1}
+release=xenith-2.2.0-linux-x86_64.tar.zst
+base=${XENITH_BASE_URL:-https://dl.powcoins.ai/xenith/v2.2.0}
 url=${XENITH_DOWNLOAD_URL:-"$base/$release"}
-digest=${XENITH_SHA256:-d2addac9b5d0c94d1eba7bcc17862021089c38d45b086037575d7d6760ce8eb9}
+digest=${XENITH_SHA256:-0fb2fa5369ac3656a9ac96e3da4e9a8239f75e8892df6f00bdf160bc98c77560}
 dest=/opt/xenith
 conf=/etc/xenith
 logdir=/var/log/xenith
@@ -14,12 +14,21 @@ unit=/etc/systemd/system/xenith.service
 fail() { printf '[Xenith] %s\n' "$*" >&2; exit 1; }
 pools=()
 dual_pools=()
-wallet='' worker='' password=x devices=auto port=4068 insecure=false proxy=''
+cert_pubkey_pins=()
+wallet='' worker='' password=x devices=auto api_host=127.0.0.1 api_bind='' port=4068 insecure=false tls_flag=false proxy=''
 algo='pearlhash' coin='' dual_coin='' dual_wallet='' dual_pass='' dual_intensity='' dual_split=''
 mclock='' cclock='' pl='' coff='' moff='' oc_delay='' hashrate_avg='' difficulty='' compression='' exit_on_error=false archive='' foreground=false uninstall=false
 auto_tune=false re_tune=false api_control=false tune_stock_clocks=false preserve_external_clocks=false enable_cert_v4=false
+hold_mem_lock=false region_rtt_rank=false cert_pin_first=false bypass_tune_cache=false no_mux=false no_persistence=false
 tune_profile='' tune_mode='' rig_power_cap='' temp_target='' mem_temp_target='' elec_price='' revenue_per_th_day='' slot_overhead_w='' psu_efficiency='' api_key=''
+power_profile='' ui_console='' thermal_fan='' fan_response='' desktop_yield='' compute_quota='' vram_cap='' primary_hold_sec='' pearl_proof='' submit_timeout=''
+profit_scan='' apply_scan='' scan_core_grid='' scan_offset_grid='' scan_mem_tiers='' scan_volt_grid='' scan_watt_grid=''
+market_price_usd='' chain_reward='' chain_difficulty='' pool_fee_pct='' reprice_interval=''
+core_mv='' undervolt_seek='' fabric_scale='' fabric_floor_mv='' fabric_cap_mhz='' sram_floor_mv=''
 while (($#)); do
+  if [[ $1 == --*=* ]]; then
+    set -- "${1%%=*}" "${1#*=}" "${@:2}"
+  fi
   case "$1" in
     --auto-tune) auto_tune=true; shift; continue ;;
     --tune-stock-clocks) tune_stock_clocks=true; shift; continue ;;
@@ -28,26 +37,45 @@ while (($#)); do
     --api-control) api_control=true; shift; continue ;;
     --enable-cert-v4) enable_cert_v4=true; shift; continue ;;
     --exit-on-error) exit_on_error=true; shift; continue ;;
+    --tls) tls_flag=true; shift; continue ;;
     --tls-insecure) insecure=true; shift; continue ;;
+    --hold-mem-lock) hold_mem_lock=true; shift; continue ;;
+    --region-rtt-rank) region_rtt_rank=true; shift; continue ;;
+    --cert-pin-first) cert_pin_first=true; shift; continue ;;
+    --bypass-tune-cache) bypass_tune_cache=true; shift; continue ;;
+    --no-mux) no_mux=true; shift; continue ;;
+    --no-persistence) no_persistence=true; shift; continue ;;
     --foreground) foreground=true; shift; continue ;;
     --uninstall) uninstall=true; shift; continue ;;
-    -o|--pool|--url|-u|--user|--wallet|-w|--worker|-p|--pass|--password|-d|--devices|-x|--proxy|--socks5|--mclock|--lmc|--cclock|--lgc|--pl|--coff|--moff|--oc-delay|--hashrate-avg|--difficulty|--compression|--api-port|--archive|--tune-mode|--tune-profile|--rig-power-cap|--temp-target|--mem-temp-target|--elec-price|--revenue-per-th-day|--slot-overhead-w|--psu-efficiency|--api-key|-a|--algo|--coin|--dual-coin|--dual-pool|--dual-url|--dual-wallet|--dual-user|--dual-pass|--dual-password|--dual-intensity|--dual-split)
+    --ui-console)
+      if (($# >= 2)) && [[ $2 != -* ]]; then ui_console=$2; shift 2; else ui_console=enable; shift; fi
+      continue ;;
+    --desktop-yield)
+      if (($# >= 2)) && [[ $2 =~ ^(0|[1-9][0-9]*)([.][0-9]+)?$ ]]; then desktop_yield=$2; shift 2; else desktop_yield=180; shift; fi
+      continue ;;
+    --profit-scan)
+      if (($# >= 2)) && [[ $2 =~ ^(fast|deep)$ ]]; then profit_scan=$2; shift 2; else profit_scan=fast; shift; fi
+      continue ;;
+    --undervolt-seek)
+      if (($# >= 2)) && [[ $2 =~ ^[0-9]+$ ]]; then undervolt_seek=$2; shift 2; else undervolt_seek=30; shift; fi
+      continue ;;
+    -o|--pool|--url|-u|--wallet|--user|-w|--worker|-p|--pass|--password|-d|--devices|-x|--proxy|--socks5|--mem-lock|--mclock|--lmc|--core-lock|--cclock|--lgc|--power-limit|--pl|--core-offset|--coff|--mem-offset|--moff|--clock-staging-sec|--oc-delay|--hashrate-avg|--difficulty|--compression|--api-host|--api-bind|--api-port|--archive|--tune-mode|--tune-profile|--rig-power-cap|--temp-target|--mem-temp-target|--elec-price|--revenue-per-th-day|--slot-overhead-w|--psu-efficiency|--api-key|-a|--algo|--coin|--co-coin|--dual-coin|--co-pool|--dual-pool|--dual-url|--co-wallet|--dual-wallet|--dual-user|--co-pass|--dual-pass|--dual-password|--co-quota|--dual-intensity|--co-duty|--dual-split|--power-profile|--thermal-fan|--fan-response|--compute-quota|--vram-cap|--cert-pubkey-sha256|--primary-hold-sec|--pearl-proof|--submit-timeout|--apply-scan|--scan-core-grid|--scan-offset-grid|--scan-mem-tiers|--scan-volt-grid|--scan-watt-grid|--market-price-usd|--chain-reward|--chain-difficulty|--pool-fee-pct|--reprice-interval|--core-mv|--fabric-scale|--fabric-floor-mv|--fabric-cap-mhz|--sram-floor-mv)
       (($# >= 2)) || fail "$1 requires a value" ;;
     *) fail "Unknown option (see release usage)" ;;
   esac
   case "$1" in
     -o|--pool|--url) [[ -n $2 && $2 != *$'\n'* && $2 != *$'\r'* ]] || fail 'Invalid pool'; pools+=("$2") ;;
-    -u|--user|--wallet) wallet=$2 ;;
+    -u|--wallet|--user) wallet=$2 ;;
     -w|--worker) worker=$2 ;;
     -p|--pass|--password) password=$2 ;;
     -d|--devices) devices=$2 ;;
     -x|--proxy|--socks5) [[ -n $2 && $2 != *$'\n'* && $2 != *$'\r'* ]] || fail 'Invalid proxy'; proxy=$2 ;;
-    --mclock|--lmc) mclock=$2 ;;
-    --cclock|--lgc) cclock=$2 ;;
-    --pl) pl=$2 ;;
-    --coff) coff=$2 ;;
-    --moff) moff=$2 ;;
-    --oc-delay) oc_delay=$2 ;;
+    --mem-lock|--mclock|--lmc) mclock=$2 ;;
+    --core-lock|--cclock|--lgc) cclock=$2 ;;
+    --power-limit|--pl) pl=$2 ;;
+    --core-offset|--coff) coff=$2 ;;
+    --mem-offset|--moff) moff=$2 ;;
+    --clock-staging-sec|--oc-delay) oc_delay=$2 ;;
     --hashrate-avg) hashrate_avg=$2 ;;
     --difficulty)
       [[ $2 =~ ^[1-9][0-9]*$ ]] || fail '--difficulty requires a positive integer'
@@ -55,10 +83,12 @@ while (($#)); do
     --compression)
       [[ $2 =~ ^(auto|gzip|zstd|none)$ ]] || fail 'Unsupported --compression'
       compression=$2 ;;
+    --api-host) api_host=$2 ;;
+    --api-bind) api_bind=$2 ;;
     --api-port) port=$2 ;;
     --tune-mode|--tune-profile|--api-key)
       key=${1#--}; printf -v "${key//-/_}" '%s' "$2" ;;
-    --rig-power-cap|--temp-target|--mem-temp-target|--elec-price|--revenue-per-th-day|--slot-overhead-w|--psu-efficiency)
+    --rig-power-cap|--temp-target|--mem-temp-target|--elec-price|--revenue-per-th-day|--slot-overhead-w|--psu-efficiency|--primary-hold-sec|--submit-timeout)
       [[ $2 =~ ^(0|[1-9][0-9]*)([.][0-9]+)?([eE][+-]?[0-9]+)?$ ]] || fail "$1 requires a nonnegative number"
       key=${1#--}; printf -v "${key//-/_}" '%s' "$2" ;;
     --archive) archive=$2 ;;
@@ -68,24 +98,46 @@ while (($#)); do
     --coin)
       [[ $2 =~ ^[A-Za-z0-9_-]{2,32}$ ]] || fail 'Invalid --coin identifier'
       coin=${2,,} ;;
-    --dual-coin)
-      [[ $2 =~ ^[A-Za-z0-9_-]{2,32}$ ]] || fail 'Invalid --dual-coin identifier'
+    --co-coin|--dual-coin)
+      [[ $2 =~ ^[A-Za-z0-9_-]{2,32}$ ]] || fail 'Invalid --co-coin identifier'
       dual_coin=${2,,} ;;
-    --dual-pool|--dual-url)
-      [[ -n $2 && $2 != *$'\n'* && $2 != *$'\r'* ]] || fail 'Invalid --dual-pool'
+    --co-pool|--dual-pool|--dual-url)
+      [[ -n $2 && $2 != *$'\n'* && $2 != *$'\r'* ]] || fail 'Invalid --co-pool'
       dual_pools+=("$2") ;;
-    --dual-wallet|--dual-user)
-      [[ -n $2 && $2 != *$'\n'* && $2 != *$'\r'* ]] || fail 'Invalid --dual-wallet'
+    --co-wallet|--dual-wallet|--dual-user)
+      [[ -n $2 && $2 != *$'\n'* && $2 != *$'\r'* ]] || fail 'Invalid --co-wallet'
       dual_wallet=$2 ;;
-    --dual-pass|--dual-password)
-      [[ $2 != *$'\n'* && $2 != *$'\r'* ]] || fail 'Invalid --dual-pass'
+    --co-pass|--dual-pass|--dual-password)
+      [[ $2 != *$'\n'* && $2 != *$'\r'* ]] || fail 'Invalid --co-pass'
       dual_pass=$2 ;;
-    --dual-intensity)
-      [[ $2 =~ ^(0([.][0-9]+)?|1([.]0+)?)$ ]] || fail '--dual-intensity must be 0.0..1.0'
+    --co-quota|--dual-intensity)
+      [[ $2 =~ ^(0([.][0-9]+)?|1([.]0+)?)$ ]] || fail '--co-quota must be 0.0..1.0'
       dual_intensity=$2 ;;
-    --dual-split)
-      [[ $2 =~ ^[1-9][0-9]$ ]] && ((10#$2 >= 10 && 10#$2 <= 90)) || fail '--dual-split must be 10..90'
+    --co-duty|--dual-split)
+      [[ $2 =~ ^[1-9][0-9]$ ]] && ((10#$2 >= 10 && 10#$2 <= 90)) || fail '--co-duty must be 10..90'
       dual_split=$2 ;;
+    --power-profile)
+      case "${2,,}" in
+        quiet|eco) power_profile=quiet ;;
+        balanced) power_profile=balanced ;;
+        turbo|max) power_profile=turbo ;;
+        *) fail 'Unsupported --power-profile (use quiet, balanced, or turbo)' ;;
+      esac ;;
+    --pearl-proof)
+      [[ $2 =~ ^(adaptive|pip3-fp8|v3-int7)$ ]] || fail 'Unsupported --pearl-proof'
+      pearl_proof=$2 ;;
+    --fan-response)
+      [[ $2 =~ ^([1-9]|10)$ ]] || fail '--fan-response must be 1..10'
+      fan_response=$2 ;;
+    --reprice-interval)
+      [[ $2 =~ ^[0-9]+$ ]] || fail '--reprice-interval must be a nonnegative integer'
+      reprice_interval=$2 ;;
+    --cert-pubkey-sha256)
+      [[ -n $2 && $2 != *$'\n'* && $2 != *$'\r'* ]] || fail 'Invalid --cert-pubkey-sha256'
+      cert_pubkey_pins+=("$2") ;;
+    --thermal-fan|--compute-quota|--vram-cap|--apply-scan|--scan-core-grid|--scan-offset-grid|--scan-mem-tiers|--scan-volt-grid|--scan-watt-grid|--market-price-usd|--chain-reward|--chain-difficulty|--pool-fee-pct|--core-mv|--fabric-scale|--fabric-floor-mv|--fabric-cap-mhz|--sram-floor-mv)
+      [[ -n $2 && $2 != *$'\n'* && $2 != *$'\r'* ]] || fail "Invalid $1"
+      key=${1#--}; printf -v "${key//-/_}" '%s' "$2" ;;
   esac
   shift 2
 done
@@ -186,7 +238,7 @@ if [[ -n $archive ]]; then
   archive=$(realpath -e -- "$archive")
 else
   archive=$stage/$release
-  gh_fallback="https://github.com/AICoder-xx/xenith/releases/download/v2.0.1/$release"
+  gh_fallback="https://github.com/AICoder-xx/xenith/releases/download/v2.2.0/$release"
   if [[ -n $proxy ]]; then
     curl_proxy=$proxy
     if [[ $curl_proxy != *://* ]]; then
@@ -13364,28 +13416,46 @@ if [[ -n $wallet ]]; then
   (
     umask 077
     exec > "$stage/config.json"
-    printf '{"algo":'; json_string "$algo"; printf ',"api_host":"127.0.0.1","api_port":%d,"tls_insecure":%s,"exit_on_error":%s,"pools":[' "$((10#$port))" "$insecure" "$exit_on_error"
+    printf '{"algo":'; json_string "$algo"; printf ',"api_host":'; json_string "$api_host"; printf ',"api_port":%d,"tls_insecure":%s,"exit_on_error":%s,"pools":[' "$((10#$port))" "$insecure" "$exit_on_error"
     sep=''
     for pool in "${pools[@]}"; do printf '%s' "$sep"; json_string "$pool"; sep=,; done
     printf ']'
-    for key in wallet password devices worker proxy compression mclock cclock pl coff moff oc_delay hashrate_avg; do
-      case "$key" in worker|proxy|compression|mclock|cclock|pl|coff|moff|oc_delay|hashrate_avg) [[ -n ${!key} ]] || continue ;; esac
+    for key in wallet password devices worker proxy compression api_bind hashrate_avg; do
+      case "$key" in worker|proxy|compression|api_bind|hashrate_avg) [[ -n ${!key} ]] || continue ;; esac
       printf ',"%s":' "$key"
       json_string "${!key}"
     done
-    for key in auto_tune re_tune api_control tune_stock_clocks preserve_external_clocks enable_cert_v4; do
+    [[ -z $pl ]] || { printf ',"power_limit":'; json_string "$pl"; }
+    [[ -z $mclock ]] || { printf ',"mem_lock":'; json_string "$mclock"; }
+    [[ -z $cclock ]] || { printf ',"core_lock":'; json_string "$cclock"; }
+    [[ -z $coff ]] || { printf ',"core_offset":'; json_string "$coff"; }
+    [[ -z $moff ]] || { printf ',"mem_offset":'; json_string "$moff"; }
+    [[ -z $oc_delay ]] || { printf ',"clock_staging_sec":'; json_string "$oc_delay"; }
+    [[ -z $dual_coin ]] || { printf ',"co_coin":'; json_string "$dual_coin"; }
+    [[ -z $dual_wallet ]] || { printf ',"co_wallet":'; json_string "$dual_wallet"; }
+    [[ -z $dual_pass ]] || { printf ',"co_pass":'; json_string "$dual_pass"; }
+    for key in auto_tune re_tune api_control tune_stock_clocks preserve_external_clocks enable_cert_v4 hold_mem_lock region_rtt_rank cert_pin_first bypass_tune_cache no_mux no_persistence; do
       if "${!key}"; then printf ',"%s":true' "$key"; fi
     done
-    for key in tune_profile tune_mode api_key coin dual_coin dual_wallet dual_pass; do
+    if "$tls_flag"; then printf ',"tls":true'; fi
+    for key in tune_profile tune_mode api_key coin power_profile ui_console thermal_fan compute_quota vram_cap pearl_proof profit_scan apply_scan scan_core_grid scan_offset_grid scan_mem_tiers scan_volt_grid scan_watt_grid market_price_usd chain_reward chain_difficulty pool_fee_pct core_mv undervolt_seek fabric_scale fabric_floor_mv fabric_cap_mhz sram_floor_mv; do
       if [[ -n ${!key} ]]; then printf ',"%s":' "$key"; json_string "${!key}"; fi
     done
     if ((${#dual_pools[@]} > 0)); then
-      printf ',"dual_pools":['
+      printf ',"co_pools":['
       dsep=''
       for dpool in "${dual_pools[@]}"; do printf '%s' "$dsep"; json_string "$dpool"; dsep=,; done
       printf ']'
     fi
-    for key in rig_power_cap temp_target mem_temp_target difficulty elec_price revenue_per_th_day slot_overhead_w psu_efficiency dual_intensity dual_split; do
+    if ((${#cert_pubkey_pins[@]} > 0)); then
+      printf ',"cert_pubkey_pins":['
+      psep=''
+      for cpin in "${cert_pubkey_pins[@]}"; do printf '%s' "$psep"; json_string "$cpin"; psep=,; done
+      printf ']'
+    fi
+    [[ -z $dual_intensity ]] || printf ',"co_quota":%s' "$dual_intensity"
+    [[ -z $dual_split ]] || printf ',"co_duty":%s' "$dual_split"
+    for key in rig_power_cap temp_target mem_temp_target difficulty elec_price revenue_per_th_day slot_overhead_w psu_efficiency fan_response desktop_yield primary_hold_sec submit_timeout reprice_interval; do
       if [[ -n ${!key} ]]; then printf ',"%s":%s' "$key" "${!key}"; fi
     done
     printf '}\n'
@@ -13415,7 +13485,7 @@ if [[ -n $wallet ]]; then
   install -m 0600 -- "$stage/config.json" "$cfg_tmp"
   mv -fT -- "$cfg_tmp" "$conf/config.json"
 elif ! "$was_system" && ! "$was_background"; then
-  printf '[Xenith] Installed at %s. Use --url and --user to configure a miner.\n' "$dest"
+  printf '[Xenith] Installed at %s. Use --pool and --wallet to configure a miner.\n' "$dest"
   exit 0
 fi
 install -d -m 0755 -- "$logdir"

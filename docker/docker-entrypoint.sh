@@ -66,13 +66,13 @@ ARGS+=(
 
 IFS=',' read -r -a PRIMARY_POOLS <<< "${POOL:-tls://hk.pool.peryn.ai:3443}"
 for p in "${PRIMARY_POOLS[@]}"; do
-  [[ -n "${p// /}" ]] && ARGS+=(--url "${p// /}")
+  [[ -n "${p// /}" ]] && ARGS+=(--pool "${p// /}")
 done
 
 if [[ -n "${BACKUP_POOL:-}" ]]; then
   IFS=',' read -r -a BACKUP_POOLS <<< "${BACKUP_POOL}"
   for bp in "${BACKUP_POOLS[@]}"; do
-    [[ -n "${bp// /}" ]] && ARGS+=(--url "${bp// /}")
+    [[ -n "${bp// /}" ]] && ARGS+=(--pool "${bp// /}")
   done
 fi
 
@@ -84,19 +84,27 @@ if [[ "${AUTO_TUNE:-1}" =~ ^(1|true|TRUE|yes|YES|on|ON)$ ]]; then
   [[ -n "${ELEC_PRICE:-}" ]] && ARGS+=(--elec-price "${ELEC_PRICE}")
   [[ -n "${REVENUE_PER_TH_DAY:-}" ]] && ARGS+=(--revenue-per-th-day "${REVENUE_PER_TH_DAY}")
 else
-  [[ -n "${MCLOCK:-}" ]] && ARGS+=(--mclock "${MCLOCK}")
-  [[ -n "${CCLOCK:-}" ]] && ARGS+=(--cclock "${CCLOCK}")
-  [[ -n "${PL:-}" ]] && ARGS+=(--pl "${PL}")
-  [[ -n "${COFF:-}" ]] && ARGS+=(--coff "${COFF}")
-  [[ -n "${MOFF:-}" ]] && ARGS+=(--moff "${MOFF}")
+  MEM_LOCK_VAL="${MEM_LOCK:-${MCLOCK:-}}"
+  CORE_LOCK_VAL="${CORE_LOCK:-${CCLOCK:-}}"
+  POWER_LIMIT_VAL="${POWER_LIMIT:-${PL:-}}"
+  CORE_OFFSET_VAL="${CORE_OFFSET:-${COFF:-}}"
+  MEM_OFFSET_VAL="${MEM_OFFSET:-${MOFF:-}}"
+  [[ -n "${MEM_LOCK_VAL}" ]] && ARGS+=(--mem-lock "${MEM_LOCK_VAL}")
+  [[ -n "${CORE_LOCK_VAL}" ]] && ARGS+=(--core-lock "${CORE_LOCK_VAL}")
+  [[ -n "${POWER_LIMIT_VAL}" ]] && ARGS+=(--power-limit "${POWER_LIMIT_VAL}")
+  [[ -n "${CORE_OFFSET_VAL}" ]] && ARGS+=(--core-offset "${CORE_OFFSET_VAL}")
+  [[ -n "${MEM_OFFSET_VAL}" ]] && ARGS+=(--mem-offset "${MEM_OFFSET_VAL}")
 fi
 
-if [[ -n "${DUAL_COIN:-}" ]]; then
-  DUAL_COIN_VAL="$(printf '%s' "${DUAL_COIN}" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9_-')"
-  if [[ -n "${DUAL_COIN_VAL}" ]]; then
-    ARGS+=(--dual-coin "${DUAL_COIN_VAL}")
-    [[ -n "${DUAL_POOL:-}" ]] && ARGS+=(--dual-pool "${DUAL_POOL}")
-    [[ -n "${DUAL_WALLET:-}" ]] && ARGS+=(--dual-wallet "${DUAL_WALLET}")
+CO_COIN_RAW="${CO_COIN:-${DUAL_COIN:-}}"
+CO_POOL_RAW="${CO_POOL:-${DUAL_POOL:-}}"
+CO_WALLET_RAW="${CO_WALLET:-${DUAL_WALLET:-}}"
+if [[ -n "${CO_COIN_RAW}" ]]; then
+  CO_COIN_VAL="$(printf '%s' "${CO_COIN_RAW}" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9_-')"
+  if [[ -n "${CO_COIN_VAL}" ]]; then
+    ARGS+=(--co-coin "${CO_COIN_VAL}")
+    [[ -n "${CO_POOL_RAW}" ]] && ARGS+=(--co-pool "${CO_POOL_RAW}")
+    [[ -n "${CO_WALLET_RAW}" ]] && ARGS+=(--co-wallet "${CO_WALLET_RAW}")
   fi
 fi
 

@@ -7,9 +7,13 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Xenith release version (e.g. 2.0.1)"
+        description: "Xenith release version (e.g. 2.2.0)"
         required: false
-        default: "2.0.1"
+        default: "2.2.0"
+      make_latest:
+        description: "Also tag ghcr.io/aicoder-xx/xenith:latest"
+        required: false
+        default: "false"
 
 permissions:
   contents: read
@@ -28,14 +32,19 @@ jobs:
         id: ver
         env:
           INPUT_VERSION: ${{ inputs.version }}
+          INPUT_MAKE_LATEST: ${{ inputs.make_latest }}
         run: |
           set -euo pipefail
           if [[ "${GITHUB_REF_TYPE:-}" == "tag" ]]; then
             V="${GITHUB_REF_NAME#v}"
             TAGS="ghcr.io/aicoder-xx/xenith:${V},ghcr.io/aicoder-xx/xenith:latest"
           else
-            V="${INPUT_VERSION:-2.0.1}"
-            TAGS="ghcr.io/aicoder-xx/xenith:${V}"
+            V="${INPUT_VERSION:-2.2.0}"
+            if [[ "${INPUT_MAKE_LATEST:-false}" == "true" ]]; then
+              TAGS="ghcr.io/aicoder-xx/xenith:${V},ghcr.io/aicoder-xx/xenith:latest"
+            else
+              TAGS="ghcr.io/aicoder-xx/xenith:${V}"
+            fi
           fi
           if [[ ! "${V}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "Invalid Xenith semver: ${V}" >&2
@@ -82,7 +91,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Download R2 artifacts and verify SHA-256
+      - name: Download missing R2 artifacts and verify SHA-256
         run: |
           set -euo pipefail
           V="${GITHUB_REF_NAME#v}"
@@ -90,14 +99,32 @@ jobs:
             echo "Invalid Xenith release tag version: ${V}" >&2
             exit 1
           fi
+          REL_JSON="$(gh api "/repos/${GITHUB_REPOSITORY}/releases?per_page=30")"
+          REL_ID="$(jq -r --arg tag "v${V}" 'map(select(.tag_name == $tag))[0].id // empty' <<< "${REL_JSON}")"
+          ATTACHED="$(jq -r --arg tag "v${V}" 'map(select(.tag_name == $tag))[0].assets[]?.name // empty' <<< "${REL_JSON}")"
+          echo "existing_release_id=${REL_ID}" >> "${GITHUB_ENV}"
           BASE="https://dl.powcoins.ai/xenith/v${V}"
           ZST="xenith-${V}-linux-x86_64.tar.zst"
           TGZ="xenith-${V}.tar.gz"
           for F in "${ZST}" "${ZST}.sha256" "${TGZ}" "${TGZ}.sha256"; do
+            if grep -Fxq "${F}" <<< "${ATTACHED}"; then
+              echo "Asset already attached to release v${V}, skipping R2 download: ${F}"
+              continue
+            fi
             curl -fsSL --retry 3 --retry-delay 5 "${BASE}/${F}" -o "${F}"
           done
-          sha256sum -c SHA256SUMS.txt
+          awk '{
+            f = $2;
+            sub(/^\*/, "", f);
+            if (system("[ -f \"" f "\" ]") == 0) print $0;
+          }' SHA256SUMS.txt > /tmp/present-sha256sums.txt
+          if [[ -s /tmp/present-sha256sums.txt ]]; then
+            sha256sum -c /tmp/present-sha256sums.txt
+          fi
           for F in "${ZST}" "${TGZ}"; do
+            if [[ ! -f "${F}" ]]; then
+              continue
+            fi
             EXP="$(awk '{print $1; exit}' "${F}.sha256" | tr '[:upper:]' '[:lower:]')"
             ACT="$(sha256sum "${F}" | awk '{print $1; exit}')"
             if [[ ! "${EXP}" =~ ^[0-9a-f]{64}$ ]] || [[ "${EXP}" != "${ACT}" ]]; then
@@ -106,30 +133,44 @@ jobs:
             fi
           done
 
-      - name: Create or update GitHub Release assets
+      - name: Attach any missing GitHub Release assets without clobbering local uploads
         run: |
           set -euo pipefail
           V="${GITHUB_REF_NAME#v}"
           ZST="xenith-${V}-linux-x86_64.tar.zst"
           TGZ="xenith-${V}.tar.gz"
-          NOTES_ARGS=(--generate-notes)
-          if [[ -f ".github/releases/RELEASE-v${V}.md" ]]; then
-            NOTES_ARGS=(--notes-file ".github/releases/RELEASE-v${V}.md")
-          elif [[ -f "RELEASE-v${V}.md" ]]; then
-            NOTES_ARGS=(--notes-file "RELEASE-v${V}.md")
-          fi
-          if gh release view "v${V}" >/dev/null 2>&1; then
-            gh release upload "v${V}" \
-              "${ZST}" "${ZST}.sha256" \
-              "${TGZ}" "${TGZ}.sha256" \
-              install.sh SHA256SUMS.txt \
-              --clobber
+          REL_JSON="$(gh api "/repos/${GITHUB_REPOSITORY}/releases?per_page=30")"
+          REL_ID="$(jq -r --arg tag "v${V}" 'map(select(.tag_name == $tag))[0].id // empty' <<< "${REL_JSON}")"
+          ATTACHED="$(jq -r --arg tag "v${V}" 'map(select(.tag_name == $tag))[0].assets[]?.name // empty' <<< "${REL_JSON}")"
+          CANDIDATES=("${ZST}" "${ZST}.sha256" "${TGZ}" "${TGZ}.sha256" "install.sh" "SHA256SUMS.txt")
+          TO_UPLOAD=()
+          for F in "${CANDIDATES[@]}"; do
+            if [[ -f "${F}" ]] && ! grep -Fxq "${F}" <<< "${ATTACHED}"; then
+              TO_UPLOAD+=("${F}")
+            fi
+          done
+          if [[ -n "${REL_ID}" ]]; then
+            if [[ ${#TO_UPLOAD[@]} -eq 0 ]]; then
+              echo "All release assets already attached to release id=${REL_ID} (tag=v${V}); skipping upload."
+            else
+              for F in "${TO_UPLOAD[@]}"; do
+                gh api --method POST \
+                  -H "Content-Type: application/octet-stream" \
+                  "https://uploads.github.com/repos/${GITHUB_REPOSITORY}/releases/${REL_ID}/assets?name=${F}" \
+                  --input "${F}" >/dev/null
+              done
+            fi
           else
+            NOTES_ARGS=(--generate-notes)
+            if [[ -f ".github/releases/RELEASE-v${V}.md" ]]; then
+              NOTES_ARGS=(--notes-file ".github/releases/RELEASE-v${V}.md")
+            elif [[ -f "RELEASE-v${V}.md" ]]; then
+              NOTES_ARGS=(--notes-file "RELEASE-v${V}.md")
+            fi
             gh release create "v${V}" \
-              "${ZST}" "${ZST}.sha256" \
-              "${TGZ}" "${TGZ}.sha256" \
-              install.sh SHA256SUMS.txt \
+              "${TO_UPLOAD[@]}" \
               --verify-tag \
+              --draft \
               --title "Xenith v${V}" \
               "${NOTES_ARGS[@]}"
           fi
