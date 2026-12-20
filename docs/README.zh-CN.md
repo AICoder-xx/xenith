@@ -1,28 +1,28 @@
 [English](../README.md) | **简体中文** | [繁體中文](./README.zh-TW.md) | [日本語](./README.ja.md) | [한국어](./README.ko.md)
 
-# Xenith v2.2.0
+# Xenith v2.3.0
 
 ![NVIDIA CUDA](https://img.shields.io/badge/GPU-NVIDIA%20CUDA-24648b) ![Linux x86-64](https://img.shields.io/badge/Linux-x86__64-24648b) ![HiveOS Custom Miner](https://img.shields.io/badge/HiveOS-Custom%20Miner-24648b) ![Docker GHCR](https://img.shields.io/badge/Docker-ghcr.io%2Faicoder--xx%2Fxenith-0ea5e9)
 
-支持 **33 种 GPU PoW 矿币**（含 **Pearl `PRL` / `pearlhash`**）与同卡空间双挖（`--co-coin`）的高能效 NVIDIA CUDA 挖矿客户端，覆盖 Linux `x86_64`、HiveOS、Docker 与 Windows 10 / 11（`POWCOINS Desktop 2.2.0`），原生适配 GeForce RTX 50 / 40 / 30 及 B200 / H200 / H100 / A100 显卡。
+支持 **33 种 GPU PoW 矿币**（含 **Pearl `PRL` / `pearlhash`**）与同卡空间双挖（`--co-coin`）的高能效 NVIDIA CUDA 挖矿客户端，覆盖 Linux `x86_64`、HiveOS、Docker 与 Windows 10 / 11（`POWCOINS Desktop 2.3.0`），原生适配 GeForce RTX 50 / 40 / 30 及 B200 / H200 / H100 / A100 显卡。
 开发者费率：Pearl（`PRL`）保持 **0.5%**，其余已支持多链小币种为 **2.0%**。**[网页参数生成器与实时矿池预设 (powcoins.ai/xenith)](https://powcoins.ai/xenith)** · **[最新版发布页](https://github.com/AICoder-xx/xenith/releases/latest)**
 
 ## 1. 下载
 
 | 平台 | 安装包 / 镜像 | 大小 |
 | :--- | :--- | :--- |
-| **Linux (`x86_64`)** | [`xenith-2.2.0-linux-x86_64.tar.zst`](https://github.com/AICoder-xx/xenith/releases/download/v2.2.0/xenith-2.2.0-linux-x86_64.tar.zst) · [国内镜像](https://dl.powcoins.ai/xenith/v2.2.0/xenith-2.2.0-linux-x86_64.tar.zst) · [`install.sh`](https://github.com/AICoder-xx/xenith/releases/download/v2.2.0/install.sh) | 39.9 MiB |
-| **HiveOS 自定义内核** | [`xenith-2.2.0.tar.gz`](https://github.com/AICoder-xx/xenith/releases/download/v2.2.0/xenith-2.2.0.tar.gz) · [国内镜像](https://dl.powcoins.ai/xenith/v2.2.0/xenith-2.2.0.tar.gz) | 48.1 MiB |
-| **Docker 与云算力** | `ghcr.io/aicoder-xx/xenith:2.2.0` · [云平台模板](../docker/templates/) | — |
-| **Windows 10 / 11** | **POWCOINS Desktop 2.2.0 (`win64`)** 原生安装包与便携免安装 ZIP，前往 [GitHub Releases](https://github.com/AICoder-xx/xenith/releases/tag/v2.2.0) 或 [powcoins.ai/xenith](https://powcoins.ai/xenith) 下载。 | — |
+| **Linux (`x86_64`)** | [`xenith-2.3.0-linux-x86_64.tar.zst`](https://github.com/AICoder-xx/xenith/releases/download/v2.3.0/xenith-2.3.0-linux-x86_64.tar.zst) · [国内镜像](https://dl.powcoins.ai/xenith/v2.3.0/xenith-2.3.0-linux-x86_64.tar.zst) · [`install.sh`](https://github.com/AICoder-xx/xenith/releases/download/v2.3.0/install.sh) | 40.7 MiB |
+| **HiveOS 自定义内核** | [`xenith-2.3.0.tar.gz`](https://github.com/AICoder-xx/xenith/releases/download/v2.3.0/xenith-2.3.0.tar.gz) · [国内镜像](https://dl.powcoins.ai/xenith/v2.3.0/xenith-2.3.0.tar.gz) | 48.9 MiB |
+| **Docker 与云算力** | `ghcr.io/aicoder-xx/xenith:2.3.0` · [云平台模板](../docker/templates/) | — |
+| **Windows 10 / 11** | **POWCOINS Desktop 2.3.0 (`win64`)** 原生安装包与便携免安装 ZIP，前往 [GitHub Releases](https://github.com/AICoder-xx/xenith/releases/tag/v2.3.0) 或 [powcoins.ai/xenith](https://powcoins.ai/xenith) 下载。 | — |
 
 <details>
-<summary>SHA-256 校验值 (v2.2.0)</summary>
+<summary>SHA-256 校验值 (v2.3.0)</summary>
 
 ```text
-0fb2fa5369ac3656a9ac96e3da4e9a8239f75e8892df6f00bdf160bc98c77560  xenith-2.2.0-linux-x86_64.tar.zst
-3cb7b3e47ddbb61b9e77acd426cac64ff08a19d2696d1aa7a163d835aac15e23  xenith-2.2.0.tar.gz
-a021e8a8c5914f6c14e5bb00bdd574ae3a1c1f611410505a897c24f069bcd9af  install.sh
+87157ffb127fa72bd422e37729561a40350446d26e0d955104f753602a7ad2c7  xenith-2.3.0-linux-x86_64.tar.zst
+889c177df31c801ecd663ee075c09584daffa359a90cde7256b414f704c6df2b  xenith-2.3.0.tar.gz
+fead22743fc616f7b0175d2750c45e8adc35c4e67094d171cb819ac3ded98a1b  install.sh
 ```
 
 可使用 `sha256sum -c SHA256SUMS.txt` 校验（[`SHA256SUMS.txt`](../SHA256SUMS.txt)）。
@@ -41,7 +41,7 @@ curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
 ```
 
 **HiveOS 自定义内核**（[`hiveos/pearl.json`](../hiveos/pearl.json)）：
-- **安装网址（Installation URL）**：`https://dl.powcoins.ai/xenith/v2.2.0/xenith-2.2.0.tar.gz`
+- **安装网址（Installation URL）**：`https://dl.powcoins.ai/xenith/v2.3.0/xenith-2.3.0.tar.gz`
 - **算法（Hash algorithm）**：`pearlhash` · **矿工名（Miner name）**：`xenith`
 - **模板（Template）**：`%WAL%.%WORKER_NAME%` · **矿池地址**：`hk.pool.peryn.ai:3333`
 - **额外参数（Extra config arguments）**：`--auto-tune`（或指定整机功耗上限 `--rig-power-cap <W>`）
@@ -49,7 +49,7 @@ curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
 **Docker 与云算力**（[Vast.ai](../docker/templates/vastai-template.json) · [RunPod](../docker/templates/runpod-template.json) · [Clore.ai](../docker/templates/clore-template.json)）：
 
 ```sh
-docker run -d --name xenith --restart unless-stopped --gpus all   -e WALLET='<YOUR_PRL_WALLET>' -e WORKER='auto'   -e POOL='tls://hk.pool.peryn.ai:3443' -e BACKUP_POOL='singapore.pool.peryn.ai:3333'   -e AUTO_TUNE='1' ghcr.io/aicoder-xx/xenith:2.2.0
+docker run -d --name xenith --restart unless-stopped --gpus all   -e WALLET='<YOUR_PRL_WALLET>' -e WORKER='auto'   -e POOL='tls://hk.pool.peryn.ai:3443' -e BACKUP_POOL='singapore.pool.peryn.ai:3333'   -e AUTO_TUNE='1' ghcr.io/aicoder-xx/xenith:2.3.0
 ```
 
 ## 3. 常用参数
@@ -83,13 +83,14 @@ docker run -d --name xenith --restart unless-stopped --gpus all   -e WALLET='<YO
 
 完整 38 款显卡基准数据与各矿池实时预设请见：**[powcoins.ai/xenith](https://powcoins.ai/xenith)**。
 
-## 5. 更新日志 (v2.2.0)
+## 5. 更新日志 (v2.3.0)
 
+- **Parano1d（`NOID` / Poseidon2b）`+3.39%` 核函数提速与 Epic Cash（`EPIC`）矿池兼容增强**：全架构提升 Poseidon2b 算力吞吐，完整对齐 `EpicCash/epic` 官方 Stratum 协议（`pre_pow` 哈希、63 位多卡随机数分区、`Epicbox` `address@domain#worker` 登录与空闲 `keepalive` 保活），强化宿主机与显卡计算完整性校验，并放宽至 `4096` 字符抗量子长钱包地址校验。
 - **内置零外链 Web 调优工作台（`--ui-console`）与三档能效模式（`--power-profile quiet|balanced|turbo`）**：原生提供 `:4068/dashboard` 实时遥测与在线改参面板（支持 `--live-apply` 热下发），以及 `--re-tune` / `--profit-scan` 一次性摘要防重测保护（`--bypass-tune-cache` 强制重标定）。
 - **电费净收益网格寻优扫描（`--profit-scan [fast|deep]`、`--apply-scan`）**：断点续扫各核心/显存/电压/功率组合并按扣除电费后的净收益排序，支持 `--reprice-interval` 周期重评。
 - **核心锁频/V-F 偏移、温控风扇曲线与供电拓扑校验**：原生支持 `--core-lock`、`--core-offset`、`--thermal-fan 60C@25-75`、`--fan-response`，以及供电轨拓扑校验参数（`--core-mv`、`--undervolt-seek`、`--fabric-scale` 等，在驱动锁定的 Linux 环境诚实识别 `driver_locked`）与 `--fault-trace` 掉卡故障溯源。
 - **桌面日用自动避让与区域 TLS 智能择优**：支持 `--desktop-yield`、`--compute-quota`、`--vram-cap`、`--hold-mem-lock` 桌面平滑共存，以及 `--region-rtt-rank`、`--primary-hold-sec`、`--cert-pin-first`、`--cert-pubkey-sha256` 安全连接策略。
-- **33 币种 GPU 引擎、同卡协挖（`--co-coin`）与 `POWCOINS Desktop 2.2.0`（`win64`）**：Pearl（`PRL`）维持 0.5% 开发者费率、其余支持币种 2.0%，完整兼容既有 `/etc/xenith/config.json`、`autotune.json` 与旧版启动脚本；完整参数手册见 [PARAMETERS.md](./PARAMETERS.md)。
+- **33 币种 GPU 引擎、同卡协挖（`--co-coin`）与 `POWCOINS Desktop 2.3.0`（`win64`）**：Pearl（`PRL`）维持 0.5% 开发者费率、其余支持币种 2.0%，完整兼容既有 `/etc/xenith/config.json`、`autotune.json` 与旧版启动脚本；完整参数手册见 [PARAMETERS.md](./PARAMETERS.md)。
 
 ## 6. 运行环境与许可
 

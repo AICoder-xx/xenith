@@ -1,28 +1,28 @@
 [English](../README.md) | [简体中文](./README.zh-CN.md) | [繁體中文](./README.zh-TW.md) | **日本語** | [한국어](./README.ko.md)
 
-# Xenith v2.2.0
+# Xenith v2.3.0
 
 ![NVIDIA CUDA](https://img.shields.io/badge/GPU-NVIDIA%20CUDA-24648b) ![Linux x86-64](https://img.shields.io/badge/Linux-x86__64-24648b) ![HiveOS Custom Miner](https://img.shields.io/badge/HiveOS-Custom%20Miner-24648b) ![Docker GHCR](https://img.shields.io/badge/Docker-ghcr.io%2Faicoder--xx%2Fxenith-0ea5e9)
 
-**33 種の GPU PoW 銘柄**（**Pearl `PRL` / `pearlhash`** を含む）および同一 GPU デュアルマイニング（`--co-coin`）に対応する高効率 NVIDIA CUDA マイナーです。Linux `x86_64`・HiveOS・Docker・Windows 10 / 11（`POWCOINS Desktop 2.2.0`）に対応し、GeForce RTX 50 / 40 / 30 および B200 / H200 / H100 / A100 をサポートします。
+**33 種の GPU PoW 銘柄**（**Pearl `PRL` / `pearlhash`** を含む）および同一 GPU デュアルマイニング（`--co-coin`）に対応する高効率 NVIDIA CUDA マイナーです。Linux `x86_64`・HiveOS・Docker・Windows 10 / 11（`POWCOINS Desktop 2.3.0`）に対応し、GeForce RTX 50 / 40 / 30 および B200 / H200 / H100 / A100 をサポートします。
 開発者手数料：Pearl（`PRL`）は **0.5%**、その他の対応マルチチェーン銘柄は **2.0%**。**[Web 設定ツール＆ベンチマーク (powcoins.ai/xenith)](https://powcoins.ai/xenith)** · **[最新リリース](https://github.com/AICoder-xx/xenith/releases/latest)**
 
 ## 1. ダウンロード
 
 | 環境 | パッケージ / イメージ | サイズ |
 | :--- | :--- | :--- |
-| **Linux (`x86_64`)** | [`xenith-2.2.0-linux-x86_64.tar.zst`](https://github.com/AICoder-xx/xenith/releases/download/v2.2.0/xenith-2.2.0-linux-x86_64.tar.zst) · [ミラー](https://dl.powcoins.ai/xenith/v2.2.0/xenith-2.2.0-linux-x86_64.tar.zst) · [`install.sh`](https://github.com/AICoder-xx/xenith/releases/download/v2.2.0/install.sh) | 39.9 MiB |
-| **HiveOS Custom Miner** | [`xenith-2.2.0.tar.gz`](https://github.com/AICoder-xx/xenith/releases/download/v2.2.0/xenith-2.2.0.tar.gz) · [ミラー](https://dl.powcoins.ai/xenith/v2.2.0/xenith-2.2.0.tar.gz) | 48.1 MiB |
-| **Docker・クラウド GPU** | `ghcr.io/aicoder-xx/xenith:2.2.0` · [クラウドテンプレート](../docker/templates/) | — |
-| **Windows 10 / 11** | **POWCOINS Desktop 2.2.0 (`win64`)** インストーラーおよびポータブル ZIP（[GitHub Releases](https://github.com/AICoder-xx/xenith/releases/tag/v2.2.0) / [powcoins.ai/xenith](https://powcoins.ai/xenith)）。 | — |
+| **Linux (`x86_64`)** | [`xenith-2.3.0-linux-x86_64.tar.zst`](https://github.com/AICoder-xx/xenith/releases/download/v2.3.0/xenith-2.3.0-linux-x86_64.tar.zst) · [ミラー](https://dl.powcoins.ai/xenith/v2.3.0/xenith-2.3.0-linux-x86_64.tar.zst) · [`install.sh`](https://github.com/AICoder-xx/xenith/releases/download/v2.3.0/install.sh) | 40.7 MiB |
+| **HiveOS Custom Miner** | [`xenith-2.3.0.tar.gz`](https://github.com/AICoder-xx/xenith/releases/download/v2.3.0/xenith-2.3.0.tar.gz) · [ミラー](https://dl.powcoins.ai/xenith/v2.3.0/xenith-2.3.0.tar.gz) | 48.9 MiB |
+| **Docker・クラウド GPU** | `ghcr.io/aicoder-xx/xenith:2.3.0` · [クラウドテンプレート](../docker/templates/) | — |
+| **Windows 10 / 11** | **POWCOINS Desktop 2.3.0 (`win64`)** インストーラーおよびポータブル ZIP（[GitHub Releases](https://github.com/AICoder-xx/xenith/releases/tag/v2.3.0) / [powcoins.ai/xenith](https://powcoins.ai/xenith)）。 | — |
 
 <details>
-<summary>SHA-256 チェックサム (v2.2.0)</summary>
+<summary>SHA-256 チェックサム (v2.3.0)</summary>
 
 ```text
-0fb2fa5369ac3656a9ac96e3da4e9a8239f75e8892df6f00bdf160bc98c77560  xenith-2.2.0-linux-x86_64.tar.zst
-3cb7b3e47ddbb61b9e77acd426cac64ff08a19d2696d1aa7a163d835aac15e23  xenith-2.2.0.tar.gz
-a021e8a8c5914f6c14e5bb00bdd574ae3a1c1f611410505a897c24f069bcd9af  install.sh
+87157ffb127fa72bd422e37729561a40350446d26e0d955104f753602a7ad2c7  xenith-2.3.0-linux-x86_64.tar.zst
+889c177df31c801ecd663ee075c09584daffa359a90cde7256b414f704c6df2b  xenith-2.3.0.tar.gz
+fead22743fc616f7b0175d2750c45e8adc35c4e67094d171cb819ac3ded98a1b  install.sh
 ```
 
 `sha256sum -c SHA256SUMS.txt` で検証できます（[`SHA256SUMS.txt`](../SHA256SUMS.txt)）。
@@ -41,7 +41,7 @@ curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
 ```
 
 **HiveOS Custom Miner**（[`hiveos/pearl.json`](../hiveos/pearl.json)）：
-- **Installation URL**: `https://dl.powcoins.ai/xenith/v2.2.0/xenith-2.2.0.tar.gz`
+- **Installation URL**: `https://dl.powcoins.ai/xenith/v2.3.0/xenith-2.3.0.tar.gz`
 - **Hash algorithm**: `pearlhash` · **Miner name**: `xenith`
 - **Template**: `%WAL%.%WORKER_NAME%` · **Pool URL**: `hk.pool.peryn.ai:3333`
 - **Extra args**: `--auto-tune`（または `--rig-power-cap <W>`）
@@ -49,7 +49,7 @@ curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
 **Docker・クラウド GPU**（[Vast.ai](../docker/templates/vastai-template.json) · [RunPod](../docker/templates/runpod-template.json) · [Clore.ai](../docker/templates/clore-template.json)）：
 
 ```sh
-docker run -d --name xenith --restart unless-stopped --gpus all   -e WALLET='<YOUR_PRL_WALLET>' -e WORKER='auto'   -e POOL='tls://hk.pool.peryn.ai:3443' -e BACKUP_POOL='singapore.pool.peryn.ai:3333'   -e AUTO_TUNE='1' ghcr.io/aicoder-xx/xenith:2.2.0
+docker run -d --name xenith --restart unless-stopped --gpus all   -e WALLET='<YOUR_PRL_WALLET>' -e WORKER='auto'   -e POOL='tls://hk.pool.peryn.ai:3443' -e BACKUP_POOL='singapore.pool.peryn.ai:3333'   -e AUTO_TUNE='1' ghcr.io/aicoder-xx/xenith:2.3.0
 ```
 
 ## 3. 主なオプション
@@ -83,13 +83,14 @@ docker run -d --name xenith --restart unless-stopped --gpus all   -e WALLET='<YO
 
 全 38 モデルの実機ベンチマークとプールプリセットは **[powcoins.ai/xenith](https://powcoins.ai/xenith)** をご覧ください。
 
-## 5. 更新履歴 (v2.2.0)
+## 5. 更新履歴 (v2.3.0)
 
+- **Parano1d（`NOID` / Poseidon2b）`+3.39%` カーネル高速化＆ Epic Cash（`EPIC`）Stratum 互換強化**：Poseidon2b GPU スループットを向上し、`EpicCash/epic` 公式 Stratum 仕様（`pre_pow` ハッシュ、63 ビットマルチ GPU ノンス分割、`Epicbox` `address@domain#worker` ログイン、アイドル `keepalive`）に完全対応。ホスト・デバイス間の演算整合性検証と `4096` 文字ポスト量子ウォレット検証を追加。
 - **外部 CDN 不要の Web コンソール（`--ui-console`）＆電力プロファイル（`--power-profile quiet|balanced|turbo`）**：`:4068/dashboard` でのリアルタイム監視・ライブ適用（`--live-apply`）および `--re-tune` / `--profit-scan` ダイジェストキャッシュ保護（`--bypass-tune-cache` で再計測）を追加。
 - **電気代控除後の純利益スキャン（`--profit-scan [fast|deep]`、`--apply-scan`）**：クラッシュ再開対応のグリッド探索と定期再評価（`--reprice-interval`）を実装。
 - **コア電圧・ファブリック・温度ファンカーブ制御**：`--core-mv`、`--undervolt-seek`、`--fabric-scale`、`--fabric-floor-mv`、`--fabric-cap-mhz`、`--sram-floor-mv`、`--thermal-fan 60C@25-75`、`--fan-response`、`--fault-trace` 障害解析を追加。
 - **デスクトップ共存＆リージョン RTT 自動選別**：`--desktop-yield`、`--compute-quota`、`--vram-cap`、`--hold-mem-lock`、および `--region-rtt-rank`、`--primary-hold-sec`、`--cert-pin-first`、`--cert-pubkey-sha256` に対応。
-- **33 GPU PoW 銘柄・同一 GPU 協調採掘（`--co-coin`）＆ `POWCOINS Desktop 2.2.0`（`win64`）**：手数料は Pearl（`PRL`）0.5%・対応アルトコイン 2.0%。既存の `/etc/xenith/config.json` や旧起動オプションとも後方互換（詳細は [PARAMETERS.md](./PARAMETERS.md)）。
+- **33 GPU PoW 銘柄・同一 GPU 協調採掘（`--co-coin`）＆ `POWCOINS Desktop 2.3.0`（`win64`）**：手数料は Pearl（`PRL`）0.5%・対応アルトコイン 2.0%。既存の `/etc/xenith/config.json` や旧起動オプションとも後方互換（詳細は [PARAMETERS.md](./PARAMETERS.md)）。
 
 ## 6. サポート・ライセンス
 

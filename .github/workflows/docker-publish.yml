@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Xenith release version (e.g. 2.2.0)"
+        description: "Xenith release version (e.g. 2.3.0)"
         required: false
-        default: "2.2.0"
+        default: "2.3.0"
       make_latest:
         description: "Also tag ghcr.io/aicoder-xx/xenith:latest"
         required: false
@@ -39,7 +39,7 @@ jobs:
             V="${GITHUB_REF_NAME#v}"
             TAGS="ghcr.io/aicoder-xx/xenith:${V},ghcr.io/aicoder-xx/xenith:latest"
           else
-            V="${INPUT_VERSION:-2.2.0}"
+            V="${INPUT_VERSION:-2.3.0}"
             if [[ "${INPUT_MAKE_LATEST:-false}" == "true" ]]; then
               TAGS="ghcr.io/aicoder-xx/xenith:${V},ghcr.io/aicoder-xx/xenith:latest"
             else
