@@ -1,28 +1,28 @@
 [English](../README.md) | [简体中文](./README.zh-CN.md) | [繁體中文](./README.zh-TW.md) | [日本語](./README.ja.md) | **한국어**
 
-# Xenith v2.3.0
+# Xenith v2.3.1
 
 ![NVIDIA CUDA](https://img.shields.io/badge/GPU-NVIDIA%20CUDA-24648b) ![Linux x86-64](https://img.shields.io/badge/Linux-x86__64-24648b) ![HiveOS Custom Miner](https://img.shields.io/badge/HiveOS-Custom%20Miner-24648b) ![Docker GHCR](https://img.shields.io/badge/Docker-ghcr.io%2Faicoder--xx%2Fxenith-0ea5e9)
 
-**33종 GPU PoW 코인**(**Pearl `PRL` / `pearlhash`** 포함) 및 단일 GPU 동시 듀얼 채굴(`--co-coin`)을 지원하는 고효율 NVIDIA CUDA 마이너입니다. Linux `x86_64`, HiveOS, Docker 및 Windows 10 / 11(`POWCOINS Desktop 2.3.0`)을 지원하며 GeForce RTX 50 / 40 / 30 및 B200 / H200 / H100 / A100 GPU에서 동작합니다.
+**33종 GPU PoW 코인**(**Pearl `PRL` / `pearlhash`** 포함) 및 단일 GPU 동시 듀얼 채굴(`--co-coin`)을 지원하는 고효율 NVIDIA CUDA 마이너입니다. Linux `x86_64`, HiveOS, Docker 및 Windows 10 / 11(`POWCOINS Desktop 2.3.1`)을 지원하며 GeForce RTX 50 / 40 / 30 및 B200 / H200 / H100 / A100 GPU에서 동작합니다.
 개발자 수수료: Pearl(`PRL`) **0.5%**, 지원 멀티체인 알트코인 **2.0%**. **[웹 설정 도구 및 실시간 벤치마크 (powcoins.ai/xenith)](https://powcoins.ai/xenith)** · **[최신 릴리스](https://github.com/AICoder-xx/xenith/releases/latest)**
 
 ## 1. 다운로드
 
 | 플랫폼 | 패키지 / 이미지 | 크기 |
 | :--- | :--- | :--- |
-| **Linux (`x86_64`)** | [`xenith-2.3.0-linux-x86_64.tar.zst`](https://github.com/AICoder-xx/xenith/releases/download/v2.3.0/xenith-2.3.0-linux-x86_64.tar.zst) · [미러](https://dl.powcoins.ai/xenith/v2.3.0/xenith-2.3.0-linux-x86_64.tar.zst) · [`install.sh`](https://github.com/AICoder-xx/xenith/releases/download/v2.3.0/install.sh) | 40.7 MiB |
-| **HiveOS Custom Miner** | [`xenith-2.3.0.tar.gz`](https://github.com/AICoder-xx/xenith/releases/download/v2.3.0/xenith-2.3.0.tar.gz) · [미러](https://dl.powcoins.ai/xenith/v2.3.0/xenith-2.3.0.tar.gz) | 48.9 MiB |
-| **Docker 및 클라우드 GPU** | `ghcr.io/aicoder-xx/xenith:2.3.0` · [클라우드 템플릿](../docker/templates/) | — |
-| **Windows 10 / 11** | **POWCOINS Desktop 2.3.0 (`win64`)** 설치 파일 및 포터블 ZIP ([GitHub Releases](https://github.com/AICoder-xx/xenith/releases/tag/v2.3.0) / [powcoins.ai/xenith](https://powcoins.ai/xenith)). | — |
+| **Linux (`x86_64`)** | [`xenith-2.3.1-linux-x86_64.tar.zst`](https://github.com/AICoder-xx/xenith/releases/download/v2.3.1/xenith-2.3.1-linux-x86_64.tar.zst) · [미러](https://dl.powcoins.ai/xenith/v2.3.1/xenith-2.3.1-linux-x86_64.tar.zst) · [`install.sh`](https://github.com/AICoder-xx/xenith/releases/download/v2.3.1/install.sh) | 40.7 MiB |
+| **HiveOS Custom Miner** | [`xenith-2.3.1.tar.gz`](https://github.com/AICoder-xx/xenith/releases/download/v2.3.1/xenith-2.3.1.tar.gz) · [미러](https://dl.powcoins.ai/xenith/v2.3.1/xenith-2.3.1.tar.gz) | 48.9 MiB |
+| **Docker 및 클라우드 GPU** | `ghcr.io/aicoder-xx/xenith:2.3.1` · [클라우드 템플릿](../docker/templates/) | — |
+| **Windows 10 / 11** | **POWCOINS Desktop 2.3.1 (`win64`)** 설치 파일 및 포터블 ZIP ([GitHub Releases](https://github.com/AICoder-xx/xenith/releases/tag/v2.3.1) / [powcoins.ai/xenith](https://powcoins.ai/xenith)). | — |
 
 <details>
-<summary>SHA-256 체크섬 (v2.3.0)</summary>
+<summary>SHA-256 체크섬 (v2.3.1)</summary>
 
 ```text
-87157ffb127fa72bd422e37729561a40350446d26e0d955104f753602a7ad2c7  xenith-2.3.0-linux-x86_64.tar.zst
-889c177df31c801ecd663ee075c09584daffa359a90cde7256b414f704c6df2b  xenith-2.3.0.tar.gz
-fead22743fc616f7b0175d2750c45e8adc35c4e67094d171cb819ac3ded98a1b  install.sh
+e3a9b3ae9a6e0313117d255fb9d76c3549187c073c2cf9cc477ec04673ab816e  xenith-2.3.1-linux-x86_64.tar.zst
+60dbeacbaf853cc880c633911e887065b151b27f4f891142c910832badfdb6ab  xenith-2.3.1.tar.gz
+132aa802497ce4dc5e7dd2261f8afaa988b2f8bde3b05e54169ca111375b60bb  install.sh
 ```
 
 `sha256sum -c SHA256SUMS.txt` 명령으로 검증할 수 있습니다([`SHA256SUMS.txt`](../SHA256SUMS.txt)).
@@ -41,7 +41,7 @@ curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
 ```
 
 **HiveOS Custom Miner** ([`hiveos/pearl.json`](../hiveos/pearl.json)):
-- **Installation URL**: `https://dl.powcoins.ai/xenith/v2.3.0/xenith-2.3.0.tar.gz`
+- **Installation URL**: `https://dl.powcoins.ai/xenith/v2.3.1/xenith-2.3.1.tar.gz`
 - **Hash algorithm**: `pearlhash` · **Miner name**: `xenith`
 - **Template**: `%WAL%.%WORKER_NAME%` · **Pool URL**: `hk.pool.peryn.ai:3333`
 - **Extra args**: `--auto-tune` (또는 `--rig-power-cap <W>`)
@@ -49,7 +49,7 @@ curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
 **Docker 및 클라우드 GPU** ([Vast.ai](../docker/templates/vastai-template.json) · [RunPod](../docker/templates/runpod-template.json) · [Clore.ai](../docker/templates/clore-template.json)):
 
 ```sh
-docker run -d --name xenith --restart unless-stopped --gpus all   -e WALLET='<YOUR_PRL_WALLET>' -e WORKER='auto'   -e POOL='tls://hk.pool.peryn.ai:3443' -e BACKUP_POOL='singapore.pool.peryn.ai:3333'   -e AUTO_TUNE='1' ghcr.io/aicoder-xx/xenith:2.3.0
+docker run -d --name xenith --restart unless-stopped --gpus all   -e WALLET='<YOUR_PRL_WALLET>' -e WORKER='auto'   -e POOL='tls://hk.pool.peryn.ai:3443' -e BACKUP_POOL='singapore.pool.peryn.ai:3333'   -e AUTO_TUNE='1' ghcr.io/aicoder-xx/xenith:2.3.1
 ```
 
 ## 3. 주요 옵션
@@ -83,14 +83,14 @@ docker run -d --name xenith --restart unless-stopped --gpus all   -e WALLET='<YO
 
 전체 38개 GPU 벤치마크와 실시간 풀 프리셋은 **[powcoins.ai/xenith](https://powcoins.ai/xenith)** 에서 확인하세요.
 
-## 5. 변경 내역 (v2.3.0)
+## 5. 변경 내역 (v2.3.1)
 
 - **Parano1d(`NOID` / Poseidon2b) `+3.39%` 커널 가속 및 Epic Cash(`EPIC`) Stratum 호환성 강화**: Poseidon2b GPU 해시레이트를 향상하고 공식 `EpicCash/epic` Stratum 규격(`pre_pow` 해싱, 63비트 멀티 GPU 논스 분할, `Epicbox` `address@domain#worker` 로그인, 유휴 `keepalive`)을 완벽 지원하며, 호스트-디바이스 연산 무결성 검증과 `4096`자 양자내성 지갑 주소 검증을 추가했습니다.
 - **무외부 의존성 웹 콘솔(`--ui-console`) 및 전력 프로필(`--power-profile quiet|balanced|turbo`)**: `:4068/dashboard` 실시간 텔레메트리·라이브 튜닝(`--live-apply`) 및 `--re-tune` / `--profit-scan` 재실행 방지 캐시(`--bypass-tune-cache`로 강제 재측정) 추가.
 - **전기요금 차감 순수익 스캔(`--profit-scan [fast|deep]`, `--apply-scan`)**: 중단 복구형 그리드 탐색 및 주기적 재평가(`--reprice-interval`) 지원.
 - **코어 전압·패브릭·온도 팬 커브 제어**: `--core-mv`, `--undervolt-seek`, `--fabric-scale`, `--fabric-floor-mv`, `--fabric-cap-mhz`, `--sram-floor-mv`, `--thermal-fan 60C@25-75`, `--fan-response`, `--fault-trace` 장애 추적 추가.
 - **데스크톱 공존 및 리전 RTT 기반 페일오버**: `--desktop-yield`, `--compute-quota`, `--vram-cap`, `--hold-mem-lock` 및 `--region-rtt-rank`, `--primary-hold-sec`, `--cert-pin-first`, `--cert-pubkey-sha256` 지원.
-- **33종 GPU PoW 코인 · 동시 협동 채굴(`--co-coin`) & `POWCOINS Desktop 2.3.0`(`win64`)**: Pearl(`PRL`) 0.5% · 알트코인 2.0% 수수료 유지, 기존 `/etc/xenith/config.json` 및 이전 CLI 플래그 완벽 하위 호환 ([PARAMETERS.md](./PARAMETERS.md) 참고).
+- **33종 GPU PoW 코인 · 동시 협동 채굴(`--co-coin`) & `POWCOINS Desktop 2.3.1`(`win64`)**: Pearl(`PRL`) 0.5% · 알트코인 2.0% 수수료 유지, 기존 `/etc/xenith/config.json` 및 이전 CLI 플래그 완벽 하위 호환 ([PARAMETERS.md](./PARAMETERS.md) 참고).
 
 ## 6. 지원 및 라이선스
 

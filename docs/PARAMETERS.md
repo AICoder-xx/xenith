@@ -1,4 +1,4 @@
-# Xenith v2.3.0 Parameter, JSON Configuration & Control API Reference / 参数与控制接口完整手册
+# Xenith v2.3.1 Parameter, JSON Configuration & Control API Reference / 参数与控制接口完整手册
 
 **[Part I — English Reference](#part-i--english-reference)** | **[第二部分 — 简体中文完整手册](#第二部分--简体中文完整手册)**
 

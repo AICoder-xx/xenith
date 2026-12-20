@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Xenith 2.3.0 Linux installer
+# Xenith 2.3.1 Linux installer
 set -euo pipefail
-release=xenith-2.3.0-linux-x86_64.tar.zst
-base=${XENITH_BASE_URL:-https://dl.powcoins.ai/xenith/v2.3.0}
+release=xenith-2.3.1-linux-x86_64.tar.zst
+base=${XENITH_BASE_URL:-https://dl.powcoins.ai/xenith/v2.3.1}
 url=${XENITH_DOWNLOAD_URL:-"$base/$release"}
-digest=${XENITH_SHA256:-87157ffb127fa72bd422e37729561a40350446d26e0d955104f753602a7ad2c7}
+digest=${XENITH_SHA256:-e3a9b3ae9a6e0313117d255fb9d76c3549187c073c2cf9cc477ec04673ab816e}
 dest=/opt/xenith
 conf=/etc/xenith
 logdir=/var/log/xenith
@@ -238,7 +238,7 @@ if [[ -n $archive ]]; then
   archive=$(realpath -e -- "$archive")
 else
   archive=$stage/$release
-  gh_fallback="https://github.com/AICoder-xx/xenith/releases/download/v2.3.0/$release"
+  gh_fallback="https://github.com/AICoder-xx/xenith/releases/download/v2.3.1/$release"
   if [[ -n $proxy ]]; then
     curl_proxy=$proxy
     if [[ $curl_proxy != *://* ]]; then
