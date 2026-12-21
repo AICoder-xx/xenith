@@ -18,8 +18,8 @@
         "pass": "x",
         "miner": "xenith",
         "template": "%WAL%.%WORKER_NAME%",
-        "install_url": "https://dl.powcoins.ai/xenith/v2.3.2/xenith-2.3.2.tar.gz",
-        "user_config": "--auto-tune"
+        "install_url": "https://dl.powcoins.ai/xenith/v2.3.3/xenith-2.3.3.tar.gz",
+        "user_config": ""
       },
       "pool_geo": []
     }

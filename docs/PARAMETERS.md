@@ -1,4 +1,4 @@
-# Xenith v2.3.1 Parameter, JSON Configuration & Control API Reference / 参数与控制接口完整手册
+# Xenith v2.3.3 Parameter, JSON Configuration & Control API Reference / 参数与控制接口完整手册
 
 **[Part I — English Reference](#part-i--english-reference)** | **[第二部分 — 简体中文完整手册](#第二部分--简体中文完整手册)**
 
@@ -14,8 +14,8 @@
 | CLI Flag | JSON Key | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `-c`, `--config <PATH>` | — | `null` | Load configuration from a mode-`0600` JSON file (recommended on HiveOS / systemd so zero payout strings appear in `ps aux`). Explicit CLI flags override JSON values. |
-| `-a`, `--algo <ID>` | `algo` | `"pearlhash"` | Mining algorithm identifier (e.g. `pearlhash`, `qpow_poseidon2`, `nebhash_v2`, `autolykos2`, `octopus`, `kawpow`, `xelishash_v2`). |
-| `--coin <ID>` | `coin` | `null` | Canonical coin ID across all 33 supported GPU PoW coins (e.g. `pearl`, `quantus`, `qubitcoin`, `parano1d`, `proxima`, `neb`, `ergo`, `conflux`, `ravencoin`, `xelis`). Required when disambiguating shared tickers such as `QTC`. |
+| `-a`, `--algo <ID>` | `algo` | `"pearlhash"` | Mining algorithm identifier (e.g. `pearlhash`, `qpow_poseidon2`, `nebhash_v2`, `autolykos2`, `octopus`, `kawpow`, `xelishash_v3`, `emberpow`). |
+| `--coin <ID>` | `coin` | `null` | Canonical coin ID across all 34 supported GPU PoW coins (e.g. `pearl`, `quantus`, `qubitcoin`, `parano1d`, `proxima`, `neb`, `ergo`, `conflux`, `ravencoin`, `xelis`, `nember`). Required when disambiguating shared tickers such as `QTC`. |
 | `-o`, `--pool <URL>` | `pools` | required | Pool preset alias (e.g. `peryn-hk`, `peryn-tls`, `pearlhash-tls`, `pearlhash-auto`, `kryptex-tls`, `pearlfortune`) or `tcp://` / `stratum+tcp://` / `tls://` URL. Repeatable or comma-separated in failover priority order. |
 | `-u`, `--wallet <ACCOUNT>` | `wallet` | required | Payout wallet address or unified pool account (`Kr...` on K1Pool, `krx...` or email on Kryptex). Supports `<wallet>.<worker>` or `<wallet>/<worker>`. |
 | `--wallet-file <PATH>` | `wallet_file` | `null` | Read the payout address or pool account from a private mode-`0600` file on disk. |
@@ -296,8 +296,8 @@ xenith --fault-trace --workdir /var/tmp/xenith-runtime-4068
 | 命令行参数 | JSON 配置键 | 默认值 | 功能说明 |
 | :--- | :--- | :--- | :--- |
 | `-c`, `--config <路径>` | — | `null` | 从 `0600` 权限 JSON 配置文件加载参数（推荐在 HiveOS / `systemd` 环境使用，确保 `ps aux` 进程列表零钱包地址暴露）；显式传入的命令行参数优先级高于 JSON 配置。 |
-| `-a`, `--algo <算法>` | `algo` | `"pearlhash"` | 挖矿算法标识（如 `pearlhash`、`qpow_poseidon2`、`nebhash_v2`、`autolykos2`、`octopus`、`kawpow`、`xelishash_v2`）。 |
-| `--coin <币种ID>` | `coin` | `null` | 规范币种 ID，支持全部 33 个 GPU PoW 币种（如 `pearl`、`quantus`、`qubitcoin`、`parano1d`、`proxima`、`neb`、`ergo`、`conflux`、`ravencoin`、`xelis`）。用于消除同名代号（如 `QTC`）歧义。 |
+| `-a`, `--algo <算法>` | `algo` | `"pearlhash"` | 挖矿算法标识（如 `pearlhash`、`qpow_poseidon2`、`nebhash_v2`、`autolykos2`、`octopus`、`kawpow`、`xelishash_v3`、`emberpow`）。 |
+| `--coin <币种ID>` | `coin` | `null` | 规范币种 ID，支持全部 34 个 GPU PoW 币种（如 `pearl`、`quantus`、`qubitcoin`、`parano1d`、`proxima`、`neb`、`ergo`、`conflux`、`ravencoin`、`xelis`、`nember`）。用于消除同名代号（如 `QTC`）歧义。 |
 | `-o`, `--pool <地址>` | `pools` | 必填 | 矿池预设别名（如 `peryn-hk`、`peryn-tls`、`pearlhash-tls`、`pearlhash-auto`、`kryptex-tls`、`pearlfortune`）或 `tcp://` / `stratum+tcp://` / `tls://` 矿池地址；可重复指定或逗号分隔组成故障切换队列。 |
 | `-u`, `--wallet <账户>` | `wallet` | 必填 | 收款钱包地址或矿池统一子账户（K1Pool `Kr...`、Kryptex `krx...` 或邮箱），支持 `<钱包>.<矿机名>` 格式。 |
 | `--wallet-file <路径>` | `wallet_file` | `null` | 从磁盘 `0600` 私密文件读取收款地址或矿池账户。 |

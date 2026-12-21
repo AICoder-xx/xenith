@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Xenith 2.3.2 Linux installer
+# Xenith 2.3.3 Linux installer
 set -euo pipefail
-release=xenith-2.3.2-linux-x86_64.tar.zst
-base=${XENITH_BASE_URL:-https://dl.powcoins.ai/xenith/v2.3.2}
+release=xenith-2.3.3-linux-x86_64.tar.zst
+base=${XENITH_BASE_URL:-https://dl.powcoins.ai/xenith/v2.3.3}
 url=${XENITH_DOWNLOAD_URL:-"$base/$release"}
-digest=${XENITH_SHA256:-a8eea90614b2090e1458754bbbb1e99c7239da7265b6491336bfb39239a9595c}
+digest=${XENITH_SHA256:-1f0ec49ab463477e110cd1a5beb478a86bee3d0b695e54a8ee31f451fdba4b62}
 dest=/opt/xenith
 conf=/etc/xenith
 logdir=/var/log/xenith
@@ -15,12 +15,12 @@ fail() { printf '[Xenith] %s\n' "$*" >&2; exit 1; }
 pools=()
 dual_pools=()
 cert_pubkey_pins=()
-wallet='' worker='' password=x devices=auto api_host=127.0.0.1 api_bind='' port=4068 insecure=false tls_flag=false proxy=''
-algo='pearlhash' coin='' dual_coin='' dual_wallet='' dual_pass='' dual_intensity='' dual_split=''
+wallet='' worker='' password=x devices=auto api_host=127.0.0.1 api_bind='' port=4068 insecure=false tls_flag=false dual_tls_insecure=false proxy='' agent='' stats_interval=''
+algo='pearlhash' coin='' dual_coin='' dual_wallet='' dual_pass='' dual_intensity='' dual_split='' config_flags_passed=false
 mclock='' cclock='' pl='' coff='' moff='' oc_delay='' hashrate_avg='' difficulty='' compression='' exit_on_error=false archive='' foreground=false uninstall=false
 auto_tune=false re_tune=false api_control=false tune_stock_clocks=false preserve_external_clocks=false enable_cert_v4=false
 hold_mem_lock=false region_rtt_rank=false cert_pin_first=false bypass_tune_cache=false no_mux=false no_persistence=false
-tune_profile='' tune_mode='' rig_power_cap='' temp_target='' mem_temp_target='' elec_price='' revenue_per_th_day='' slot_overhead_w='' psu_efficiency='' api_key=''
+tune_profile='' tune_mode='' rig_power_cap='' temp_target='' mem_temp_target='' elec_price='' electricity_usd_per_kwh='' revenue_per_th_day='' revenue_usd_per_unit_hour='' slot_overhead_w='' psu_efficiency='' api_key='' stats_interval='' agent=''
 power_profile='' ui_console='' thermal_fan='' fan_response='' desktop_yield='' compute_quota='' vram_cap='' primary_hold_sec='' pearl_proof='' submit_timeout=''
 profit_scan='' apply_scan='' scan_core_grid='' scan_offset_grid='' scan_mem_tiers='' scan_volt_grid='' scan_watt_grid=''
 market_price_usd='' chain_reward='' chain_difficulty='' pool_fee_pct='' reprice_interval=''
@@ -37,8 +37,9 @@ while (($#)); do
     --api-control) api_control=true; shift; continue ;;
     --enable-cert-v4) enable_cert_v4=true; shift; continue ;;
     --exit-on-error) exit_on_error=true; shift; continue ;;
-    --tls) tls_flag=true; shift; continue ;;
-    --tls-insecure) insecure=true; shift; continue ;;
+    --tls) tls_flag=true; config_flags_passed=true; shift; continue ;;
+    --tls-insecure) insecure=true; config_flags_passed=true; shift; continue ;;
+    --co-tls-insecure|--dual-tls-insecure) dual_tls_insecure=true; config_flags_passed=true; shift; continue ;;
     --hold-mem-lock) hold_mem_lock=true; shift; continue ;;
     --region-rtt-rank) region_rtt_rank=true; shift; continue ;;
     --cert-pin-first) cert_pin_first=true; shift; continue ;;
@@ -59,7 +60,7 @@ while (($#)); do
     --undervolt-seek)
       if (($# >= 2)) && [[ $2 =~ ^[0-9]+$ ]]; then undervolt_seek=$2; shift 2; else undervolt_seek=30; shift; fi
       continue ;;
-    -o|--pool|--url|-u|--wallet|--user|-w|--worker|-p|--pass|--password|-d|--devices|-x|--proxy|--socks5|--mem-lock|--mclock|--lmc|--core-lock|--cclock|--lgc|--power-limit|--pl|--core-offset|--coff|--mem-offset|--moff|--clock-staging-sec|--oc-delay|--hashrate-avg|--difficulty|--compression|--api-host|--api-bind|--api-port|--archive|--tune-mode|--tune-profile|--rig-power-cap|--temp-target|--mem-temp-target|--elec-price|--revenue-per-th-day|--slot-overhead-w|--psu-efficiency|--api-key|-a|--algo|--coin|--co-coin|--dual-coin|--co-pool|--dual-pool|--dual-url|--co-wallet|--dual-wallet|--dual-user|--co-pass|--dual-pass|--dual-password|--co-quota|--dual-intensity|--co-duty|--dual-split|--power-profile|--thermal-fan|--fan-response|--compute-quota|--vram-cap|--cert-pubkey-sha256|--primary-hold-sec|--pearl-proof|--submit-timeout|--apply-scan|--scan-core-grid|--scan-offset-grid|--scan-mem-tiers|--scan-volt-grid|--scan-watt-grid|--market-price-usd|--chain-reward|--chain-difficulty|--pool-fee-pct|--reprice-interval|--core-mv|--fabric-scale|--fabric-floor-mv|--fabric-cap-mhz|--sram-floor-mv)
+    -o|--pool|--url|-u|--wallet|--user|-w|--worker|-p|--pass|--password|-d|--devices|-x|--proxy|--socks5|--mem-lock|--mclock|--lmc|--core-lock|--cclock|--lgc|--power-limit|--pl|--core-offset|--coff|--mem-offset|--moff|--clock-staging-sec|--oc-delay|--hashrate-avg|--stats-interval|--difficulty|--compression|--agent|--api-host|--api-bind|--api-port|--archive|--tune-mode|--tune-profile|--rig-power-cap|--temp-target|--mem-temp-target|--elec-price|--electricity-usd-per-kwh|--revenue-per-th-day|--revenue-usd-per-unit-hour|--slot-overhead-w|--psu-efficiency|--api-key|-a|--algo|--coin|--co-coin|--dual-coin|--co-pool|--dual-pool|--dual-url|--co-wallet|--dual-wallet|--dual-user|--co-pass|--dual-pass|--dual-password|--co-quota|--dual-intensity|--co-duty|--dual-split|--power-profile|--thermal-fan|--fan-response|--compute-quota|--vram-cap|--cert-pubkey-sha256|--primary-hold-sec|--pearl-proof|--submit-timeout|--apply-scan|--scan-core-grid|--scan-offset-grid|--scan-mem-tiers|--scan-volt-grid|--scan-watt-grid|--market-price-usd|--chain-reward|--chain-difficulty|--pool-fee-pct|--reprice-interval|--core-mv|--fabric-scale|--fabric-floor-mv|--fabric-cap-mhz|--sram-floor-mv)
       (($# >= 2)) || fail "$1 requires a value" ;;
     *) fail "Unknown option (see release usage)" ;;
   esac
@@ -76,7 +77,19 @@ while (($#)); do
     --core-offset|--coff) coff=$2 ;;
     --mem-offset|--moff) moff=$2 ;;
     --clock-staging-sec|--oc-delay) oc_delay=$2 ;;
-    --hashrate-avg) hashrate_avg=$2 ;;
+    --hashrate-avg) hashrate_avg=$2; config_flags_passed=true ;;
+    --stats-interval)
+      [[ $2 =~ ^(0|[1-9][0-9]*)([.][0-9]+)?$ ]] || fail '--stats-interval requires a nonnegative number'
+      stats_interval=$2; config_flags_passed=true ;;
+    --agent)
+      [[ -n $2 && $2 != *$'\n'* && $2 != *$'\r'* ]] || fail 'Invalid --agent'
+      agent=$2; config_flags_passed=true ;;
+    --electricity-usd-per-kwh)
+      [[ $2 =~ ^(0|[1-9][0-9]*)([.][0-9]+)?([eE][+-]?[0-9]+)?$ ]] || fail "$1 requires a nonnegative number"
+      electricity_usd_per_kwh=$2; config_flags_passed=true ;;
+    --revenue-usd-per-unit-hour)
+      [[ $2 =~ ^(0|[1-9][0-9]*)([.][0-9]+)?([eE][+-]?[0-9]+)?$ ]] || fail "$1 requires a nonnegative number"
+      revenue_usd_per_unit_hour=$2; config_flags_passed=true ;;
     --difficulty)
       [[ $2 =~ ^[1-9][0-9]*$ ]] || fail '--difficulty requires a positive integer'
       difficulty=$2 ;;
@@ -111,8 +124,8 @@ while (($#)); do
       [[ $2 != *$'\n'* && $2 != *$'\r'* ]] || fail 'Invalid --co-pass'
       dual_pass=$2 ;;
     --co-quota|--dual-intensity)
-      [[ $2 =~ ^(0([.][0-9]+)?|1([.]0+)?)$ ]] || fail '--co-quota must be 0.0..1.0'
-      dual_intensity=$2 ;;
+      [[ ${2,,} == auto || $2 =~ ^(0([.][0-9]+)?|1([.]0+)?)$ ]] || fail '--co-quota must be auto or 0.0..1.0'
+      dual_intensity=${2,,}; config_flags_passed=true ;;
     --co-duty|--dual-split)
       [[ $2 =~ ^[1-9][0-9]$ ]] && ((10#$2 >= 10 && 10#$2 <= 90)) || fail '--co-duty must be 10..90'
       dual_split=$2 ;;
@@ -139,9 +152,13 @@ while (($#)); do
       [[ -n $2 && $2 != *$'\n'* && $2 != *$'\r'* ]] || fail "Invalid $1"
       key=${1#--}; printf -v "${key//-/_}" '%s' "$2" ;;
   esac
+  [[ $1 == --archive || $1 == --foreground || $1 == --uninstall || $1 == -u || $1 == --wallet || $1 == --user ]] || config_flags_passed=true
   shift 2
 done
 if "$tune_stock_clocks" && "$preserve_external_clocks"; then fail 'Conflicting clock restoration policies'; fi
+if [[ -z $wallet ]] && ( "$config_flags_passed" || "$auto_tune" || "$re_tune" || "$api_control" || "$tune_stock_clocks" || "$preserve_external_clocks" || "$enable_cert_v4" || "$hold_mem_lock" || "$region_rtt_rank" || "$cert_pin_first" || "$bypass_tune_cache" || "$no_mux" || "$no_persistence" || "$exit_on_error" || -n $ui_console || -n $desktop_yield || -n $profit_scan || -n $undervolt_seek ); then
+  fail 'Pass --wallet (or edit /etc/xenith/config.json directly) when setting or updating miner configuration flags via install.sh'
+fi
 
 [[ $EUID == 0 ]] || fail 'Run with sudo'
 [[ $port =~ ^[0-9]{1,5}$ ]] && ((10#$port >= 1 && 10#$port <= 65535)) || fail 'API port must be 1..65535'
@@ -238,7 +255,7 @@ if [[ -n $archive ]]; then
   archive=$(realpath -e -- "$archive")
 else
   archive=$stage/$release
-  gh_fallback="https://github.com/AICoder-xx/xenith/releases/download/v2.3.2/$release"
+  gh_fallback="https://github.com/AICoder-xx/xenith/releases/download/v2.3.3/$release"
   if [[ -n $proxy ]]; then
     curl_proxy=$proxy
     if [[ $curl_proxy != *://* ]]; then
@@ -13438,7 +13455,8 @@ if [[ -n $wallet ]]; then
       if "${!key}"; then printf ',"%s":true' "$key"; fi
     done
     if "$tls_flag"; then printf ',"tls":true'; fi
-    for key in tune_profile tune_mode api_key coin power_profile ui_console thermal_fan compute_quota vram_cap pearl_proof profit_scan apply_scan scan_core_grid scan_offset_grid scan_mem_tiers scan_volt_grid scan_watt_grid market_price_usd chain_reward chain_difficulty pool_fee_pct core_mv undervolt_seek fabric_scale fabric_floor_mv fabric_cap_mhz sram_floor_mv; do
+    if "$dual_tls_insecure"; then printf ',"co_tls_insecure":true'; fi
+    for key in tune_profile tune_mode api_key coin power_profile ui_console thermal_fan compute_quota vram_cap pearl_proof profit_scan apply_scan scan_core_grid scan_offset_grid scan_mem_tiers scan_volt_grid scan_watt_grid market_price_usd chain_reward chain_difficulty pool_fee_pct core_mv undervolt_seek fabric_scale fabric_floor_mv fabric_cap_mhz sram_floor_mv agent; do
       if [[ -n ${!key} ]]; then printf ',"%s":' "$key"; json_string "${!key}"; fi
     done
     if ((${#dual_pools[@]} > 0)); then
@@ -13453,9 +13471,11 @@ if [[ -n $wallet ]]; then
       for cpin in "${cert_pubkey_pins[@]}"; do printf '%s' "$psep"; json_string "$cpin"; psep=,; done
       printf ']'
     fi
-    [[ -z $dual_intensity ]] || printf ',"co_quota":%s' "$dual_intensity"
+    if [[ -n $dual_intensity ]]; then
+      if [[ $dual_intensity == auto ]]; then printf ',"co_quota":"auto"'; else printf ',"co_quota":%s' "$dual_intensity"; fi
+    fi
     [[ -z $dual_split ]] || printf ',"co_duty":%s' "$dual_split"
-    for key in rig_power_cap temp_target mem_temp_target difficulty elec_price revenue_per_th_day slot_overhead_w psu_efficiency fan_response desktop_yield primary_hold_sec submit_timeout reprice_interval; do
+    for key in rig_power_cap temp_target mem_temp_target difficulty elec_price electricity_usd_per_kwh revenue_per_th_day revenue_usd_per_unit_hour slot_overhead_w psu_efficiency fan_response desktop_yield primary_hold_sec submit_timeout reprice_interval stats_interval; do
       if [[ -n ${!key} ]]; then printf ',"%s":%s' "$key" "${!key}"; fi
     done
     printf '}\n'
@@ -13484,7 +13504,7 @@ if [[ -n $wallet ]]; then
   cfg_tmp=$(mktemp "$conf/.config.XXXXXXXX")
   install -m 0600 -- "$stage/config.json" "$cfg_tmp"
   mv -fT -- "$cfg_tmp" "$conf/config.json"
-elif ! "$was_system" && ! "$was_background"; then
+elif ! "$was_system" && ! "$was_background" && ! "$was_enabled" && [[ ! -s "$conf/config.json" ]]; then
   printf '[Xenith] Installed at %s. Use --pool and --wallet to configure a miner.\n' "$dest"
   exit 0
 fi
