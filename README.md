@@ -1,28 +1,28 @@
 **English** | [简体中文](./docs/README.zh-CN.md) | [繁體中文](./docs/README.zh-TW.md) | [日本語](./docs/README.ja.md) | [한국어](./docs/README.ko.md)
 
-# Xenith v2.3.1
+# Xenith v2.3.2
 
 ![NVIDIA CUDA](https://img.shields.io/badge/GPU-NVIDIA%20CUDA-24648b) ![Linux x86-64](https://img.shields.io/badge/Linux-x86__64-24648b) ![HiveOS Custom Miner](https://img.shields.io/badge/HiveOS-Custom%20Miner-24648b) ![Docker GHCR](https://img.shields.io/badge/Docker-ghcr.io%2Faicoder--xx%2Fxenith-0ea5e9)
 
-High-efficiency multi-coin NVIDIA CUDA miner supporting **33 PoW GPU coins** (including **Pearl `PRL` / `pearlhash`**) and co-resident dual mining (`--co-coin`) on Linux `x86_64`, HiveOS, Docker, and Windows 10 / 11 (`POWCOINS Desktop 2.3.1`) — built for GeForce RTX 50 / 40 / 30 and B200 / H200 / H100 / A100 GPUs.
+High-efficiency multi-coin NVIDIA CUDA miner supporting **34 PoW GPU coins** (including **Pearl `PRL` / `pearlhash`**) and co-resident dual mining (`--co-coin`) on Linux `x86_64`, HiveOS, Docker, and Windows 10 / 11 (`POWCOINS Desktop 2.3.2`) — built for GeForce RTX 50 / 40 / 30 and B200 / H200 / H100 / A100 GPUs.
 Developer fee: **0.5%** on Pearl (`PRL`) and **2.0%** on supported altcoins. **[Web Configurator & Live Benchmarks (powcoins.ai/xenith)](https://powcoins.ai/xenith)** · **[Latest Releases](https://github.com/AICoder-xx/xenith/releases/latest)**
 
 ## 1. Downloads
 
 | Platform | Package / Image | Size |
 | :--- | :--- | :--- |
-| **Linux (`x86_64`)** | [`xenith-2.3.1-linux-x86_64.tar.zst`](https://github.com/AICoder-xx/xenith/releases/download/v2.3.1/xenith-2.3.1-linux-x86_64.tar.zst) · [Mirror](https://dl.powcoins.ai/xenith/v2.3.1/xenith-2.3.1-linux-x86_64.tar.zst) · [`install.sh`](https://github.com/AICoder-xx/xenith/releases/download/v2.3.1/install.sh) | 40.7 MiB |
-| **HiveOS Custom Miner** | [`xenith-2.3.1.tar.gz`](https://github.com/AICoder-xx/xenith/releases/download/v2.3.1/xenith-2.3.1.tar.gz) · [Mirror](https://dl.powcoins.ai/xenith/v2.3.1/xenith-2.3.1.tar.gz) | 48.9 MiB |
-| **Docker & Cloud GPUs** | `ghcr.io/aicoder-xx/xenith:2.3.1` · [Cloud Templates](./docker/templates/) | — |
-| **Windows 10 / 11** | **POWCOINS Desktop 2.3.1 (`win64`)** installer and portable ZIP on [GitHub Releases](https://github.com/AICoder-xx/xenith/releases/tag/v2.3.1) & [powcoins.ai/xenith](https://powcoins.ai/xenith). | — |
+| **Linux (`x86_64`)** | [`xenith-2.3.2-linux-x86_64.tar.zst`](https://github.com/AICoder-xx/xenith/releases/download/v2.3.2/xenith-2.3.2-linux-x86_64.tar.zst) · [Mirror](https://dl.powcoins.ai/xenith/v2.3.2/xenith-2.3.2-linux-x86_64.tar.zst) · [`install.sh`](https://github.com/AICoder-xx/xenith/releases/download/v2.3.2/install.sh) | 44.0 MiB |
+| **HiveOS Custom Miner** | [`xenith-2.3.2.tar.gz`](https://github.com/AICoder-xx/xenith/releases/download/v2.3.2/xenith-2.3.2.tar.gz) · [Mirror](https://dl.powcoins.ai/xenith/v2.3.2/xenith-2.3.2.tar.gz) | 49.2 MiB |
+| **Docker & Cloud GPUs** | `ghcr.io/aicoder-xx/xenith:2.3.2` · [Cloud Templates](./docker/templates/) | — |
+| **Windows 10 / 11** | **POWCOINS Desktop 2.3.2 (`win64`)** installer and portable ZIP on [GitHub Releases](https://github.com/AICoder-xx/xenith/releases/tag/v2.3.2) & [powcoins.ai/xenith](https://powcoins.ai/xenith). | — |
 
 <details>
-<summary>SHA-256 Checksums (v2.3.1)</summary>
+<summary>SHA-256 Checksums (v2.3.2)</summary>
 
 ```text
-e3a9b3ae9a6e0313117d255fb9d76c3549187c073c2cf9cc477ec04673ab816e  xenith-2.3.1-linux-x86_64.tar.zst
-60dbeacbaf853cc880c633911e887065b151b27f4f891142c910832badfdb6ab  xenith-2.3.1.tar.gz
-132aa802497ce4dc5e7dd2261f8afaa988b2f8bde3b05e54169ca111375b60bb  install.sh
+a8eea90614b2090e1458754bbbb1e99c7239da7265b6491336bfb39239a9595c  xenith-2.3.2-linux-x86_64.tar.zst
+b2a9b8a5d9c3a079b5d1b979cc203bb880861124fbcc6363af7878a6f0f3646c  xenith-2.3.2.tar.gz
+137a09c2e995bbc328ce9f9f623954bb2251c6bc6d99999e5b8506c1fc035c68  install.sh
 ```
 
 Verify with `sha256sum -c SHA256SUMS.txt` ([`SHA256SUMS.txt`](./SHA256SUMS.txt)).
@@ -41,7 +41,7 @@ curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
 ```
 
 **HiveOS Custom Miner** ([`hiveos/pearl.json`](./hiveos/pearl.json)):
-- **Installation URL**: `https://dl.powcoins.ai/xenith/v2.3.1/xenith-2.3.1.tar.gz`
+- **Installation URL**: `https://dl.powcoins.ai/xenith/v2.3.2/xenith-2.3.2.tar.gz`
 - **Hash algorithm**: `pearlhash` · **Miner name**: `xenith`
 - **Template**: `%WAL%.%WORKER_NAME%` · **Pool URL**: `hk.pool.peryn.ai:3333`
 - **Extra args**: `--auto-tune` (or `--rig-power-cap <W>`)
@@ -49,7 +49,7 @@ curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
 **Docker & Cloud GPUs** ([Vast.ai](./docker/templates/vastai-template.json) · [RunPod](./docker/templates/runpod-template.json) · [Clore.ai](./docker/templates/clore-template.json)):
 
 ```sh
-docker run -d --name xenith --restart unless-stopped --gpus all   -e WALLET='<YOUR_PRL_WALLET>' -e WORKER='auto'   -e POOL='tls://hk.pool.peryn.ai:3443' -e BACKUP_POOL='singapore.pool.peryn.ai:3333'   -e AUTO_TUNE='1' ghcr.io/aicoder-xx/xenith:2.3.1
+docker run -d --name xenith --restart unless-stopped --gpus all   -e WALLET='<YOUR_PRL_WALLET>' -e WORKER='auto'   -e POOL='tls://hk.pool.peryn.ai:3443' -e BACKUP_POOL='singapore.pool.peryn.ai:3333'   -e AUTO_TUNE='1' ghcr.io/aicoder-xx/xenith:2.3.2
 ```
 
 ## 3. Common Options
@@ -83,14 +83,14 @@ Measured from share work credited by Peryn Pool after each miner's developer fee
 
 Full 38-GPU reference benchmarks and live pool presets: **[powcoins.ai/xenith](https://powcoins.ai/xenith)**.
 
-## 5. Changelog (v2.3.1)
+## 5. Changelog (v2.3.2)
 
 - **Parano1d (`NOID` / Poseidon2b) `+3.39%` Kernel Optimization & Epic Cash (`EPIC`) Stratum Upgrade**: Higher Poseidon2b GPU throughput across RTX 50/40/30 and Hopper/Blackwell GPUs, full upstream `EpicCash/epic` Stratum compatibility (`pre_pow` hashing, 63-bit multi-GPU nonce partitions, `Epicbox` `address@domain#worker` logins, idle `keepalive`), hardened host-device share integrity, and `4096`-character post-quantum wallet validation.
 - **Interactive Zero-CDN Web Console (`--ui-console`) & Power Profiles (`--power-profile quiet|balanced|turbo`)**: Built-in `:4068/dashboard` telemetry & live hardware tuning console (`--live-apply`) plus one-shot `--re-tune` / `--profit-scan` digest caching (`--bypass-tune-cache` to override).
 - **Net-Profit Clock & Voltage Scanner (`--profit-scan [fast|deep]`, `--apply-scan`)**: Crash-resumable grid search ranking operating points by net electricity-adjusted profit with periodic re-evaluation (`--reprice-interval`).
 - **Precision Clock, Thermal Fan-Curve & Rail-Topology Tuning**: Native NVML locked-clock, V/F offset, power, and hysteresis thermal fan-curve control (`--core-lock`, `--core-offset`, `--mem-lock`, `--power-limit`, `--thermal-fan 60C@25-75`, `--fan-response`), rail-topology validation (`--core-mv`, `--undervolt-seek`, `--fabric-scale`, `--fabric-floor-mv`, `--fabric-cap-mhz`, `--sram-floor-mv`, gracefully reporting `driver_locked` on PMU-locked Linux drivers), and `--fault-trace` crash forensics.
 - **Desktop Co-Existence & Regional TLS Failover**: Automatic desktop/3D workload yield (`--desktop-yield`, `--compute-quota`, `--vram-cap`, `--hold-mem-lock`), latency-ranked regional failover (`--region-rtt-rank`, `--primary-hold-sec`), and SPKI public-key pinning (`--cert-pin-first`, `--cert-pubkey-sha256`).
-- **33 GPU PoW Coins, Co-Mining (`--co-coin`) & POWCOINS Desktop 2.3.1 (`win64`)**: Full 33-coin CUDA kernel suite (0.5% developer fee on Pearl `PRL`, 2.0% on supported altcoins) with seamless backward compatibility for existing `/etc/xenith/config.json`, `autotune.json`, and `v2.0.x` CLI scripts; see [docs/PARAMETERS.md](./docs/PARAMETERS.md).
+- **34 GPU PoW Coins, Co-Mining (`--co-coin`) & POWCOINS Desktop 2.3.2 (`win64`)**: Full 34-coin CUDA kernel suite (0.5% developer fee on Pearl `PRL`, 2.0% on supported altcoins) with seamless backward compatibility for existing `/etc/xenith/config.json`, `autotune.json`, and `v2.0.x` CLI scripts; see [docs/PARAMETERS.md](./docs/PARAMETERS.md).
 
 ## 6. Support & License
 
