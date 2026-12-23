@@ -1,4 +1,4 @@
-# Xenith v2.3.3 Parameter, JSON Configuration & Control API Reference / 参数与控制接口完整手册
+# Xenith v2.3.4 Parameter, JSON Configuration & Control API Reference / 参数与控制接口完整手册
 
 **[Part I — English Reference](#part-i--english-reference)** | **[第二部分 — 简体中文完整手册](#第二部分--简体中文完整手册)**
 
@@ -20,7 +20,7 @@
 | `-u`, `--wallet <ACCOUNT>` | `wallet` | required | Payout wallet address or unified pool account (`Kr...` on K1Pool, `krx...` or email on Kryptex). Supports `<wallet>.<worker>` or `<wallet>/<worker>`. |
 | `--wallet-file <PATH>` | `wallet_file` | `null` | Read the payout address or pool account from a private mode-`0600` file on disk. |
 | `--wallet-stdin` | `wallet_stdin` | `false` | Read one payout account line from standard input on startup (`--dry-run` validates without consuming stdin). |
-| `-w`, `--worker <NAME>` | `worker` | hostname | Explicit worker name (`1..30` alphanumeric/`_`/`-` characters; overrides `<wallet>.<worker>` suffix). |
+| `-w`, `--worker <NAME>` | `worker` | hostname | Explicit worker name (`1..40` alphanumeric/`_`/`-` characters; supports `{mac}`, `{mac_hex}`, `{hostname}`, `{host}` placeholders for diskless/PXE fleets). |
 | `-p`, `--pass <PASS>` | `password` | `"x"` | Pool password (`x`, static difficulty shorthand `d=131072`, or pool-specific options). |
 | `--difficulty <INT>` | `difficulty` | `null` | Explicit static Stratum difficulty hint. |
 | `-d`, `--devices <LIST>` | `devices` | `"auto"` | Active NVIDIA GPU indices in PCI bus order (`"auto"` or comma-separated list such as `"0,1,2,3"`). |
@@ -80,7 +80,10 @@ Xenith strictly enforces the **user-configured pool boundary**: it never injects
 | `--revenue-usd-per-unit-hour <USD>` | `revenue_usd_per_unit_hour` | `null` | Hourly gross revenue in USD per profile work-rate unit for `--tune-mode profit` optimization. |
 | `--slot-overhead-w <WATTS>` | `slot_overhead_w` | `20.0` | Static riser/motherboard overhead in Watts per active GPU before PSU losses. |
 | `--psu-efficiency <0..1>` | `psu_efficiency` | `0.92` | Power supply DC/AC conversion efficiency ratio (`0 < ratio <= 1.0`). |
-| `--tune-profile <PATH>` | `tune_profile` | `/etc/xenith/autotune.json` | Path to persistent per-GPU curve cache (`workdir/autotune.json` when running unprivileged). |
+| `--tune-profile <PATH>` | `tune_profile` | `/etc/xenith/autotune.json` | Path to persistent per-GPU curve cache (`workdir/autotune.json` when running unprivileged; supports `{mac}`, `{hostname}`, `{worker}` placeholders and read-only NFS/mother-image mounts). |
+| `--tune-profile-url <URL>` | `tune_profile_url` | `null` | Diskless HTTP/HTTPS per-machine curve sync endpoint (`GET` before calibration, `PUT` on lock/heal; supports `{mac}`, `{mac_hex}`, `{hostname}`, `{worker}`). Connects strictly to the user-specified URL (`3s` timeout, non-blocking fallback). |
+| `--tune-model-fallback` | `tune_model_fallback` | `false` | Warm-start uncalibrated GPUs from a same-model, same-driver curve in `autotune.json` with an automatic `-30 MHz` core offset silicon-lottery guardband. |
+| `--export-oc-config <PATH>` | `export_oc_config` | `null` | Export calibrated `autotune.json` curves into a generalized GPU-model-keyed `--oc-config` JSON template (with `-30 MHz` offset guardband) for diskless mother images; runs standalone or automatically after `--auto-tune`. |
 | `--tune-stock-clocks` | `tune_stock_clocks` | `true` | Manage core and memory locks and restore them unlocked on exit. |
 | `--preserve-external-clocks` | `preserve_external_clocks` | `false` | Preserve externally locked clock domains not owned by Xenith's saved baseline. |
 
@@ -302,7 +305,7 @@ xenith --fault-trace --workdir /var/tmp/xenith-runtime-4068
 | `-u`, `--wallet <账户>` | `wallet` | 必填 | 收款钱包地址或矿池统一子账户（K1Pool `Kr...`、Kryptex `krx...` 或邮箱），支持 `<钱包>.<矿机名>` 格式。 |
 | `--wallet-file <路径>` | `wallet_file` | `null` | 从磁盘 `0600` 私密文件读取收款地址或矿池账户。 |
 | `--wallet-stdin` | `wallet_stdin` | `false` | 启动时从标准输入读取单行收款账户（`--dry-run` 预检模式下不阻塞读取）。 |
-| `-w`, `--worker <矿机名>` | `worker` | 主机名 | 显式指定矿机名称（`1..30` 位字母/数字/`_`/`-`，覆盖钱包后缀中的矿机名）。 |
+| `-w`, `--worker <矿机名>` | `worker` | 主机名 | 显式指定矿机名称（`1..40` 位字母/数字/`_`/`-`；支持无盘/PXE 机群占位符 `{mac}`、`{mac_hex}`、`{hostname}`、`{host}`）。 |
 | `-p`, `--pass <密码>` | `password` | `"x"` | 矿池密码（常规填 `x`，或使用 `d=131072` 静态难度简写）。 |
 | `--difficulty <整数>` | `difficulty` | `null` | 显式指定静态 Stratum 份额难度。 |
 | `-d`, `--devices <列表>` | `devices` | `"auto"` | 按 PCI 总线顺序选择参与挖矿的 NVIDIA GPU 序号（`"auto"` 或逗号分隔如 `"0,1,2,3"`）。 |
@@ -362,7 +365,10 @@ Xenith 严格遵守**用户配置矿池边界**：绝不注入任何未配置的
 | `--revenue-usd-per-unit-hour <美元>` | `revenue_usd_per_unit_hour` | `null` | 每算力单位每小时美元毛收益（USD/unit·h），用于 `--tune-mode profit` 净收益自动寻优。 |
 | `--slot-overhead-w <瓦数>` | `slot_overhead_w` | `20.0` | 每张显卡计入电源损耗前的转接卡/主板静态功耗（默认 `20` W）。 |
 | `--psu-efficiency <0..1>` | `psu_efficiency` | `0.92` | 电源转换效率比例（默认 `0.92` 即 92%）。 |
-| `--tune-profile <路径>` | `tune_profile` | `/etc/xenith/autotune.json` | 调优曲线持久化文件路径（非 root 用户默认为 `workdir/autotune.json`）。 |
+| `--tune-profile <路径>` | `tune_profile` | `/etc/xenith/autotune.json` | 调优曲线持久化文件路径（非 root 用户默认为 `workdir/autotune.json`；支持 `{mac}`、`{hostname}`、`{worker}` 占位符及只读 NFS/母盘挂载）。 |
+| `--tune-profile-url <URL>` | `tune_profile_url` | `null` | 无盘系统 HTTP/HTTPS 远程曲线缓存接口（启动前 `GET` 拉取，锁定/自愈后自动 `PUT` 回传；支持 `{mac}`、`{mac_hex}`、`{hostname}`、`{worker}`，仅连接用户显式指定的地址，`3s` 超时无阻塞降级）。 |
+| `--tune-model-fallback` | `tune_model_fallback` | `false` | 新机首次上线尚未按单卡 UUID 标定时，自动匹配 `autotune.json` 中同型号、同驱动曲线并附带 `-30 MHz` 核心频偏安全裕度秒级热启动。 |
+| `--export-oc-config <路径>` | `export_oc_config` | `null` | 将 `autotune.json` 已标定曲线一键导出为按显卡型号泛化的 `--oc-config` 母盘超频模板（自动预留 `-30 MHz` 体质安全裕度），支持离线独立导出或随 `--auto-tune` 自动导出。 |
 | `--tune-stock-clocks` | `tune_stock_clocks` | `true` | 接管核心/显存锁频并在退出时解锁恢复默认状态。 |
 | `--preserve-external-clocks` | `preserve_external_clocks` | `false` | 保留外部工具已锁定的非本进程时钟域。 |
 

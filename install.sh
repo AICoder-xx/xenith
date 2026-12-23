@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Xenith 2.3.3 Linux installer
+# Xenith 2.3.4 Linux installer
 set -euo pipefail
-release=xenith-2.3.3-linux-x86_64.tar.zst
-base=${XENITH_BASE_URL:-https://dl.powcoins.ai/xenith/v2.3.3}
+release=xenith-2.3.4-linux-x86_64.tar.zst
+base=${XENITH_BASE_URL:-https://dl.powcoins.ai/xenith/v2.3.4}
 url=${XENITH_DOWNLOAD_URL:-"$base/$release"}
-digest=${XENITH_SHA256:-1f0ec49ab463477e110cd1a5beb478a86bee3d0b695e54a8ee31f451fdba4b62}
+digest=${XENITH_SHA256:-63c79a795fe3cde2c21b1c4e551e68b9130a927fa8b3d9d984bbba4422e32287}
 dest=/opt/xenith
 conf=/etc/xenith
 logdir=/var/log/xenith
@@ -21,16 +21,18 @@ mclock='' cclock='' pl='' coff='' moff='' oc_delay='' hashrate_avg='' difficulty
 auto_tune=false re_tune=false api_control=false tune_stock_clocks=false preserve_external_clocks=false enable_cert_v4=false
 hold_mem_lock=false region_rtt_rank=false cert_pin_first=false bypass_tune_cache=false no_mux=false no_persistence=false
 tune_profile='' tune_mode='' rig_power_cap='' temp_target='' mem_temp_target='' elec_price='' electricity_usd_per_kwh='' revenue_per_th_day='' revenue_usd_per_unit_hour='' slot_overhead_w='' psu_efficiency='' api_key='' stats_interval='' agent=''
-power_profile='' ui_console='' thermal_fan='' fan_response='' desktop_yield='' compute_quota='' vram_cap='' primary_hold_sec='' pearl_proof='' submit_timeout=''
-profit_scan='' apply_scan='' scan_core_grid='' scan_offset_grid='' scan_mem_tiers='' scan_volt_grid='' scan_watt_grid=''
+power_profile='' ui_console='' thermal_fan='' fan_curve='' fan='' oc_config='' log_file_max='' fan_response='' desktop_yield='' compute_quota='' vram_cap='' primary_hold_sec='' pearl_proof='' submit_timeout=''
+profit_scan='' apply_scan='' scan_objective='' scan_core_grid='' scan_offset_grid='' scan_mem_tiers='' scan_volt_grid='' scan_watt_grid=''
 market_price_usd='' chain_reward='' chain_difficulty='' pool_fee_pct='' reprice_interval=''
 core_mv='' undervolt_seek='' fabric_scale='' fabric_floor_mv='' fabric_cap_mhz='' sram_floor_mv=''
+proxy_user='' proxy_pass_file='' proxy_dns=''
 while (($#)); do
   if [[ $1 == --*=* ]]; then
     set -- "${1%%=*}" "${1#*=}" "${@:2}"
   fi
   case "$1" in
     --auto-tune) auto_tune=true; shift; continue ;;
+    --hashrate-priority|--max-hashrate) auto_tune=true; tune_mode=max; shift; continue ;;
     --tune-stock-clocks) tune_stock_clocks=true; shift; continue ;;
     --preserve-external-clocks) preserve_external_clocks=true; shift; continue ;;
     --re-tune) auto_tune=true; re_tune=true; shift; continue ;;
@@ -60,7 +62,7 @@ while (($#)); do
     --undervolt-seek)
       if (($# >= 2)) && [[ $2 =~ ^[0-9]+$ ]]; then undervolt_seek=$2; shift 2; else undervolt_seek=30; shift; fi
       continue ;;
-    -o|--pool|--url|-u|--wallet|--user|-w|--worker|-p|--pass|--password|-d|--devices|-x|--proxy|--socks5|--mem-lock|--mclock|--lmc|--core-lock|--cclock|--lgc|--power-limit|--pl|--core-offset|--coff|--mem-offset|--moff|--clock-staging-sec|--oc-delay|--hashrate-avg|--stats-interval|--difficulty|--compression|--agent|--api-host|--api-bind|--api-port|--archive|--tune-mode|--tune-profile|--rig-power-cap|--temp-target|--mem-temp-target|--elec-price|--electricity-usd-per-kwh|--revenue-per-th-day|--revenue-usd-per-unit-hour|--slot-overhead-w|--psu-efficiency|--api-key|-a|--algo|--coin|--co-coin|--dual-coin|--co-pool|--dual-pool|--dual-url|--co-wallet|--dual-wallet|--dual-user|--co-pass|--dual-pass|--dual-password|--co-quota|--dual-intensity|--co-duty|--dual-split|--power-profile|--thermal-fan|--fan-response|--compute-quota|--vram-cap|--cert-pubkey-sha256|--primary-hold-sec|--pearl-proof|--submit-timeout|--apply-scan|--scan-core-grid|--scan-offset-grid|--scan-mem-tiers|--scan-volt-grid|--scan-watt-grid|--market-price-usd|--chain-reward|--chain-difficulty|--pool-fee-pct|--reprice-interval|--core-mv|--fabric-scale|--fabric-floor-mv|--fabric-cap-mhz|--sram-floor-mv)
+    -o|--pool|--url|-u|--wallet|--user|-w|--worker|-p|--pass|--password|-d|--devices|-x|--proxy|--socks5|--proxy-user|--proxy-pass-file|--proxy-dns|--mem-lock|--mclock|--lmc|--core-lock|--cclock|--lgc|--power-limit|--pl|--core-offset|--coff|--mem-offset|--moff|--clock-staging-sec|--oc-delay|--hashrate-avg|--stats-interval|--log-file-max|--difficulty|--compression|--agent|--api-host|--api-bind|--api-port|--archive|--tune-mode|--tune-profile|--rig-power-cap|--temp-target|--mem-temp-target|--elec-price|--electricity-usd-per-kwh|--revenue-per-th-day|--revenue-usd-per-unit-hour|--slot-overhead-w|--psu-efficiency|--api-key|-a|--algo|--coin|--co-coin|--dual-coin|--co-pool|--dual-pool|--dual-url|--co-wallet|--dual-wallet|--dual-user|--co-pass|--dual-pass|--dual-password|--co-quota|--dual-intensity|--co-duty|--dual-split|--power-profile|--thermal-fan|--fan-curve|--fan|--oc-config|--fan-response|--compute-quota|--vram-cap|--cert-pubkey-sha256|--primary-hold-sec|--pearl-proof|--submit-timeout|--apply-scan|--scan-objective|--scan-core-grid|--scan-offset-grid|--scan-mem-tiers|--scan-volt-grid|--scan-watt-grid|--market-price-usd|--chain-reward|--chain-difficulty|--pool-fee-pct|--reprice-interval|--core-mv|--fabric-scale|--fabric-floor-mv|--fabric-cap-mhz|--sram-floor-mv)
       (($# >= 2)) || fail "$1 requires a value" ;;
     *) fail "Unknown option (see release usage)" ;;
   esac
@@ -99,9 +101,17 @@ while (($#)); do
     --api-host) api_host=$2 ;;
     --api-bind) api_bind=$2 ;;
     --api-port) port=$2 ;;
-    --tune-mode|--tune-profile|--api-key)
+    --tune-mode)
+      case "${2,,}" in
+        efficiency|eff) tune_mode=efficiency ;;
+        profit) tune_mode=profit ;;
+        cap) tune_mode=cap ;;
+        max|hashrate|hashrate-priority|hashrate_priority|max-hashrate|max_hashrate) tune_mode=max ;;
+        *) fail 'Unsupported --tune-mode (use efficiency, cap, profit, max, or hashrate)' ;;
+      esac ;;
+    --tune-profile|--api-key)
       key=${1#--}; printf -v "${key//-/_}" '%s' "$2" ;;
-    --rig-power-cap|--temp-target|--mem-temp-target|--elec-price|--revenue-per-th-day|--slot-overhead-w|--psu-efficiency|--primary-hold-sec|--submit-timeout)
+    --rig-power-cap|--temp-target|--mem-temp-target|--elec-price|--revenue-per-th-day|--slot-overhead-w|--psu-efficiency|--primary-hold-sec|--submit-timeout|--log-file-max)
       [[ $2 =~ ^(0|[1-9][0-9]*)([.][0-9]+)?([eE][+-]?[0-9]+)?$ ]] || fail "$1 requires a nonnegative number"
       key=${1#--}; printf -v "${key//-/_}" '%s' "$2" ;;
     --archive) archive=$2 ;;
@@ -148,7 +158,17 @@ while (($#)); do
     --cert-pubkey-sha256)
       [[ -n $2 && $2 != *$'\n'* && $2 != *$'\r'* ]] || fail 'Invalid --cert-pubkey-sha256'
       cert_pubkey_pins+=("$2") ;;
-    --thermal-fan|--compute-quota|--vram-cap|--apply-scan|--scan-core-grid|--scan-offset-grid|--scan-mem-tiers|--scan-volt-grid|--scan-watt-grid|--market-price-usd|--chain-reward|--chain-difficulty|--pool-fee-pct|--core-mv|--fabric-scale|--fabric-floor-mv|--fabric-cap-mhz|--sram-floor-mv)
+    --proxy-dns)
+      [[ ${2,,} =~ ^(remote|local)$ ]] || fail '--proxy-dns must be remote or local'
+      proxy_dns=${2,,} ;;
+    --scan-objective)
+      case "${2,,}" in
+        profit|net|net_profit|net-profit) scan_objective=profit ;;
+        hashrate|max|max_hashrate|max-hashrate|hashrate_priority|hashrate-priority) scan_objective=hashrate ;;
+        efficiency|eff) scan_objective=efficiency ;;
+        *) fail 'Unsupported --scan-objective (use profit, hashrate, or efficiency)' ;;
+      esac ;;
+    --thermal-fan|--fan-curve|--fan|--oc-config|--proxy-user|--proxy-pass-file|--compute-quota|--vram-cap|--apply-scan|--scan-objective|--scan-core-grid|--scan-offset-grid|--scan-mem-tiers|--scan-volt-grid|--scan-watt-grid|--market-price-usd|--chain-reward|--chain-difficulty|--pool-fee-pct|--core-mv|--fabric-scale|--fabric-floor-mv|--fabric-cap-mhz|--sram-floor-mv)
       [[ -n $2 && $2 != *$'\n'* && $2 != *$'\r'* ]] || fail "Invalid $1"
       key=${1#--}; printf -v "${key//-/_}" '%s' "$2" ;;
   esac
@@ -255,7 +275,7 @@ if [[ -n $archive ]]; then
   archive=$(realpath -e -- "$archive")
 else
   archive=$stage/$release
-  gh_fallback="https://github.com/AICoder-xx/xenith/releases/download/v2.3.3/$release"
+  gh_fallback="https://github.com/AICoder-xx/xenith/releases/download/v2.3.4/$release"
   if [[ -n $proxy ]]; then
     curl_proxy=$proxy
     if [[ $curl_proxy != *://* ]]; then
@@ -13456,7 +13476,7 @@ if [[ -n $wallet ]]; then
     done
     if "$tls_flag"; then printf ',"tls":true'; fi
     if "$dual_tls_insecure"; then printf ',"co_tls_insecure":true'; fi
-    for key in tune_profile tune_mode api_key coin power_profile ui_console thermal_fan compute_quota vram_cap pearl_proof profit_scan apply_scan scan_core_grid scan_offset_grid scan_mem_tiers scan_volt_grid scan_watt_grid market_price_usd chain_reward chain_difficulty pool_fee_pct core_mv undervolt_seek fabric_scale fabric_floor_mv fabric_cap_mhz sram_floor_mv agent; do
+    for key in tune_profile tune_mode api_key coin power_profile ui_console thermal_fan fan_curve fan oc_config proxy_user proxy_pass_file proxy_dns compute_quota vram_cap pearl_proof profit_scan apply_scan scan_objective scan_core_grid scan_offset_grid scan_mem_tiers scan_volt_grid scan_watt_grid market_price_usd chain_reward chain_difficulty pool_fee_pct core_mv undervolt_seek fabric_scale fabric_floor_mv fabric_cap_mhz sram_floor_mv agent; do
       if [[ -n ${!key} ]]; then printf ',"%s":' "$key"; json_string "${!key}"; fi
     done
     if ((${#dual_pools[@]} > 0)); then
@@ -13475,7 +13495,7 @@ if [[ -n $wallet ]]; then
       if [[ $dual_intensity == auto ]]; then printf ',"co_quota":"auto"'; else printf ',"co_quota":%s' "$dual_intensity"; fi
     fi
     [[ -z $dual_split ]] || printf ',"co_duty":%s' "$dual_split"
-    for key in rig_power_cap temp_target mem_temp_target difficulty elec_price electricity_usd_per_kwh revenue_per_th_day revenue_usd_per_unit_hour slot_overhead_w psu_efficiency fan_response desktop_yield primary_hold_sec submit_timeout reprice_interval stats_interval; do
+    for key in rig_power_cap temp_target mem_temp_target difficulty elec_price electricity_usd_per_kwh revenue_per_th_day revenue_usd_per_unit_hour slot_overhead_w psu_efficiency fan_response desktop_yield primary_hold_sec submit_timeout reprice_interval stats_interval log_file_max; do
       if [[ -n ${!key} ]]; then printf ',"%s":%s' "$key" "${!key}"; fi
     done
     printf '}\n'

@@ -1,5 +1,5 @@
 {
-  "image": "ghcr.io/aicoder-xx/xenith:2.3.3",
+  "image": "ghcr.io/aicoder-xx/xenith:2.3.4",
   "ports": {
     "4068": "http"
   },

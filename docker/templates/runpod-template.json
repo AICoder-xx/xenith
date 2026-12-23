@@ -1,6 +1,6 @@
 {
-  "name": "Xenith v2.3.3 Pearl (PRL) Miner",
-  "imageName": "ghcr.io/aicoder-xx/xenith:2.3.3",
+  "name": "Xenith v2.3.4 Pearl (PRL) Miner",
+  "imageName": "ghcr.io/aicoder-xx/xenith:2.3.4",
   "containerDiskInGb": 8,
   "volumeInGb": 0,
   "ports": "4068/http",
