@@ -1,0 +1,35 @@
+{
+  "name": "Xenith v2.4.0 — AMD Instinct MI300X / MI350X (ROCm) Multi-Coin Miner",
+  "imageName": "ghcr.io/aicoder-xx/xenith:2.4.0",
+  "containerDiskInGb": 12,
+  "volumeInGb": 0,
+  "ports": "4068/http",
+  "gpuVendor": "AMD",
+  "gpuBackend": "rocm",
+  "recommendedGpus": [
+    "MI350X",
+    "MI300X",
+    "MI300A",
+    "MI250X"
+  ],
+  "dockerArgs": "--device=/dev/kfd --device=/dev/dri --group-add video --group-add render --ipc=host --security-opt seccomp=unconfined",
+  "env": [
+    { "key": "GPU_BACKEND", "value": "rocm" },
+    { "key": "ROCM_VISIBLE_DEVICES", "value": "all" },
+    { "key": "HIP_VISIBLE_DEVICES", "value": "0,1,2,3,4,5,6,7" },
+    { "key": "HSA_ENABLE_SDMA", "value": "0" },
+    { "key": "COIN", "value": "pearl" },
+    { "key": "ALGO", "value": "pearlhash" },
+    { "key": "WALLET", "value": "<YOUR_PRL_WALLET>" },
+    { "key": "WORKER", "value": "auto" },
+    { "key": "POOL", "value": "tls://hk.pool.peryn.ai:3443" },
+    { "key": "BACKUP_POOL", "value": "singapore.pool.peryn.ai:3333" },
+    { "key": "PROXY", "value": "" },
+    { "key": "AUTO_TUNE", "value": "0" },
+    { "key": "TUNE_MODE", "value": "efficiency" },
+    { "key": "TEMP_TARGET", "value": "85" },
+    { "key": "MEM_TEMP_TARGET", "value": "95" },
+    { "key": "API_BIND", "value": "127.0.0.1:4068" },
+    { "key": "EXTRA_ARGS", "value": "" }
+  ]
+}

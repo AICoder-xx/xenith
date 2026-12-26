@@ -1,0 +1,27 @@
+{
+  "name": "PROXIMA_XENITH_CUSTOM",
+  "isFavorite": false,
+  "items": [
+    {
+      "coin": "PROX",
+      "pool_ssl": true,
+      "pool_urls": [
+        "tls://eu.prox.k1pool.com:9701",
+        "eu.prox.k1pool.com:9700"
+      ],
+      "dpool_ssl": false,
+      "miner": "custom",
+      "miner_alt": "xenith",
+      "miner_config": {
+        "url": "tls://eu.prox.k1pool.com:9701\neu.prox.k1pool.com:9700",
+        "algo": "proxima_pow",
+        "pass": "x",
+        "miner": "xenith",
+        "template": "%WAL%.%WORKER_NAME%",
+        "install_url": "https://dl.powcoins.ai/xenith/v2.4.0/xenith-2.4.0.tar.gz",
+        "user_config": "--coin proxima"
+      },
+      "pool_geo": []
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+# Xenith Proxy — Farm LAN Stratum Aggregator (Docker Compose)
+#
+# Aggregates dozens or hundreds of LAN GPU rigs (NVIDIA CUDA / AMD ROCm & OpenCL / Intel Arc)
+# over a single local Stratum hub with upstream TLS failover, worker-name normalization,
+# and Prometheus-compatible local telemetry.
+#
+# Usage:
+#   1. Replace <YOUR_PRL_WALLET> (or set WALLET/COIN/UPSTREAM_POOL in a local .env file).
+#   2. docker compose -f xenith-proxy-compose.yml up -d
+#   3. Point LAN rigs to: stratum+tcp://<PROXY_LAN_IP>:3333 (worker format: <WALLET>.<WORKER>)
+
+name: xenith-farm-proxy
+
+services:
+  xenith-proxy:
+    image: ghcr.io/aicoder-xx/xenith:2.4.0
+    container_name: xenith-proxy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
+      - /var/tmp/xenith-proxy:size=128m,nosuid
+    environment:
+      # Supported coins: pearl (PRL), bitcoin_iii (BC3), quantus (QTC), proxima (PROX), etc.
+      PROXY_MODE: "stratum-aggregator"
+      COIN: "${COIN:-pearl}"
+      ALGO: "${ALGO:-pearlhash}"
+      WALLET: "${WALLET:-<YOUR_PRL_WALLET>}"
+      WORKER_PREFIX: "${WORKER_PREFIX:-farm01}"
+      # LAN Stratum listener bound to farm private interface
+      LISTEN_STRATUM_BIND: "${LISTEN_STRATUM_BIND:-0.0.0.0:3333}"
+      LISTEN_TLS_BIND: "${LISTEN_TLS_BIND:-0.0.0.0:3443}"
+      # Upstream TLS primary + regional failover pools
+      UPSTREAM_PRIMARY_POOL: "${UPSTREAM_PRIMARY_POOL:-tls://hk.pool.peryn.ai:3443}"
+      UPSTREAM_BACKUP_POOL: "${UPSTREAM_BACKUP_POOL:-tls://singapore.pool.peryn.ai:3443}"
+      UPSTREAM_FALLBACK_TCP: "${UPSTREAM_FALLBACK_TCP:-singapore.pool.peryn.ai:3333}"
+      PRIMARY_HOLD_SEC: "${PRIMARY_HOLD_SEC:-60}"
+      REGION_RTT_RANK: "${REGION_RTT_RANK:-1}"
+      # Optional SOCKS5 upstream egress proxy (leave blank for direct)
+      PROXY: "${SOCKS5_PROXY:-}"
+      # Local telemetry & Prometheus metrics (keep on loopback or private management VLAN)
+      API_BIND: "${API_BIND:-127.0.0.1:4068}"
+      STATS_INTERVAL: "${STATS_INTERVAL:-15}"
+      POOL_FORMAT: "${POOL_FORMAT:-auto}"
+    ports:
+      # Bind Stratum ports to your farm LAN IP in production (e.g. 192.168.10.2:3333:3333)
+      - "${PROXY_LAN_IP:-127.0.0.1}:3333:3333"
+      - "${PROXY_LAN_IP:-127.0.0.1}:3443:3443"
+      - "127.0.0.1:4068:4068"
+    volumes:
+      - xenith_proxy_state:/var/lib/xenith-proxy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:4068/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "25m"
+        max-file: "5"
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 512M
+        reservations:
+          cpus: "0.25"
+          memory: 128M
+
+volumes:
+  xenith_proxy_state:
+    driver: local

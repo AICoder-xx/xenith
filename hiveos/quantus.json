@@ -1,0 +1,27 @@
+{
+  "name": "QUANTUS_XENITH_CUSTOM",
+  "isFavorite": false,
+  "items": [
+    {
+      "coin": "QTC",
+      "pool_ssl": true,
+      "pool_urls": [
+        "tls://qtc-hk.kryptex.network:8049",
+        "eu.himpool.com:1582"
+      ],
+      "dpool_ssl": false,
+      "miner": "custom",
+      "miner_alt": "xenith",
+      "miner_config": {
+        "url": "tls://qtc-hk.kryptex.network:8049\neu.himpool.com:1582",
+        "algo": "qpow_poseidon2",
+        "pass": "x",
+        "miner": "xenith",
+        "template": "%WAL%/%WORKER_NAME%",
+        "install_url": "https://dl.powcoins.ai/xenith/v2.4.0/xenith-2.4.0.tar.gz",
+        "user_config": "--coin quantus"
+      },
+      "pool_geo": []
+    }
+  ]
+}

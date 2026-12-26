@@ -1,0 +1,208 @@
+{
+  "schema": "raveos.custom_miner_manifest.v1",
+  "name": "xenith",
+  "display_name": "Xenith Multi-Coin GPU Miner",
+  "version": "2.4.0",
+  "homepage": "https://powcoins.ai/xenith",
+  "repository": "https://github.com/AICoder-xx/xenith",
+  "developer_fee_disclosure": {
+    "pearl_prl_pct": 0.5,
+    "altcoins_pct": 2.0
+  },
+  "packages": {
+    "linux_x86_64_zst": {
+      "url": "https://dl.powcoins.ai/xenith/v2.4.0/xenith-2.4.0-linux-x86_64.tar.zst",
+      "mirror_url": "https://github.com/AICoder-xx/xenith/releases/download/v2.4.0/xenith-2.4.0-linux-x86_64.tar.zst",
+      "sha256": "c87f6c8fc797133dac1b81e9f2493c1321529c6c5641967d5434f12f0a113aba",
+      "binary_relpath": "bin/xenith"
+    },
+    "custom_tar_gz": {
+      "url": "https://dl.powcoins.ai/xenith/v2.4.0/xenith-2.4.0.tar.gz",
+      "mirror_url": "https://github.com/AICoder-xx/xenith/releases/download/v2.4.0/xenith-2.4.0.tar.gz",
+      "sha256": "84417749bbdc94e1b213ee83dbc332ac057158d45afdc0b590c3e577d1a84c56",
+      "binary_relpath": "xenith"
+    }
+  },
+  "gpu_vendors": [
+    {
+      "vendor": "NVIDIA",
+      "backends": ["cuda"],
+      "min_driver": "535.104",
+      "supported_architectures": ["sm_75", "sm_80", "sm_86", "sm_89", "sm_90", "sm_100", "sm_120"]
+    },
+    {
+      "vendor": "AMD",
+      "backends": ["rocm", "opencl"],
+      "min_rocm": "6.2",
+      "supported_families": ["MI350X", "MI300X", "RX 9070 XT", "RX 7900 XTX"]
+    },
+    {
+      "vendor": "Intel",
+      "backends": ["opencl", "level_zero"],
+      "min_kernel": "6.8",
+      "supported_families": ["Arc B580", "Arc A770"]
+    }
+  ],
+  "telemetry": {
+    "protocol": "http-json",
+    "default_bind": "127.0.0.1:4068",
+    "summary_endpoint": "/",
+    "prometheus_endpoint": "/metrics",
+    "console_endpoint": "/dashboard"
+  },
+  "cli_template": {
+    "binary": "bin/xenith",
+    "args": [
+      "--coin", "{COIN_ID}",
+      "--pool", "{POOL_URL}",
+      "--wallet", "{WALLET}",
+      "--worker", "{WORKER_NAME}",
+      "--pass", "{PASS}",
+      "--api-bind", "127.0.0.1:4068",
+      "--workdir", "/var/tmp/xenith-raveos"
+    ],
+    "dual_mining_args": [
+      "--co-coin", "{CO_COIN_ID}",
+      "--co-pool", "{CO_POOL_URL}",
+      "--co-wallet", "{CO_WALLET}",
+      "--co-pass", "{CO_PASS}"
+    ]
+  },
+  "coins": [
+    {
+      "ticker": "PRL",
+      "coin_id": "pearl",
+      "name": "Pearl",
+      "algo": "pearlhash",
+      "default_pools": [
+        "tls://hk.pool.peryn.ai:3443",
+        "singapore.pool.peryn.ai:3333"
+      ],
+      "wallet_template": "%WAL%.%WORKER_NAME%"
+    },
+    {
+      "ticker": "BC3",
+      "coin_id": "bitcoin_iii",
+      "name": "Bitcoin III",
+      "algo": "bc3hash",
+      "default_pools": [
+        "theminershaven.org:3612",
+        "us.theminershaven.org:3612"
+      ],
+      "wallet_template": "%WAL%.%WORKER_NAME%"
+    },
+    {
+      "ticker": "QTC",
+      "coin_id": "quantus",
+      "name": "Quantus",
+      "algo": "qpow_poseidon2",
+      "default_pools": [
+        "tls://qtc-hk.kryptex.network:8049",
+        "eu.himpool.com:1582"
+      ],
+      "wallet_template": "%WAL%/%WORKER_NAME%",
+      "co_mining_secondary": true
+    },
+    {
+      "ticker": "PROX",
+      "coin_id": "proxima",
+      "name": "Proxima",
+      "algo": "proxima_pow",
+      "default_pools": [
+        "tls://eu.prox.k1pool.com:9701",
+        "eu.prox.k1pool.com:9700"
+      ],
+      "wallet_template": "%WAL%.%WORKER_NAME%",
+      "co_mining_secondary": true
+    },
+    {
+      "ticker": "NOID",
+      "coin_id": "parano1d",
+      "name": "Parano1d",
+      "algo": "poseidon2b",
+      "default_pools": [
+        "noid.suprnova.cc:3337",
+        "stratum-eu.rplant.xyz:7137"
+      ],
+      "wallet_template": "%WAL%.%WORKER_NAME%",
+      "co_mining_secondary": true
+    },
+    {
+      "ticker": "ERG",
+      "coin_id": "ergo",
+      "name": "Ergo",
+      "algo": "autolykos2",
+      "default_pools": [
+        "erg.2miners.com:8888",
+        "tls://erg-hk.kryptex.network:8021"
+      ],
+      "wallet_template": "%WAL%.%WORKER_NAME%"
+    },
+    {
+      "ticker": "CFX",
+      "coin_id": "conflux",
+      "name": "Conflux",
+      "algo": "octopus",
+      "default_pools": [
+        "cfx-hk.kryptex.network:7027",
+        "de.conflux.herominers.com:1170"
+      ],
+      "wallet_template": "%WAL%.%WORKER_NAME%"
+    },
+    {
+      "ticker": "RVN",
+      "coin_id": "ravencoin",
+      "name": "Ravencoin",
+      "algo": "kawpow",
+      "default_pools": [
+        "rvn.2miners.com:6060",
+        "tls://rvn-hk.kryptex.network:8031"
+      ],
+      "wallet_template": "%WAL%.%WORKER_NAME%"
+    },
+    {
+      "ticker": "XEL",
+      "coin_id": "xelis",
+      "name": "Xelis",
+      "algo": "xelishash_v3",
+      "default_pools": [
+        "pool.vipor.net:5077",
+        "tls://xel-hk.kryptex.network:8019"
+      ],
+      "wallet_template": "%WAL%.%WORKER_NAME%"
+    },
+    {
+      "ticker": "ZANO",
+      "coin_id": "zano",
+      "name": "Zano",
+      "algo": "progpowz",
+      "default_pools": [
+        "pool.woolypooly.com:3146",
+        "tls://zano.luckypool.io:8877"
+      ],
+      "wallet_template": "%WAL%.%WORKER_NAME%"
+    },
+    {
+      "ticker": "NEXA",
+      "coin_id": "nexa",
+      "name": "Nexa",
+      "algo": "nexapow",
+      "default_pools": [
+        "pool.woolypooly.com:3124",
+        "tls://nexa.2miners.com:15050"
+      ],
+      "wallet_template": "%WAL%.%WORKER_NAME%"
+    },
+    {
+      "ticker": "NEMB",
+      "coin_id": "nember",
+      "name": "Nember",
+      "algo": "emberpow",
+      "default_pools": [
+        "theminershaven.org:3891",
+        "us.theminershaven.org:3891"
+      ],
+      "wallet_template": "%WAL%.%WORKER_NAME%"
+    }
+  ]
+}

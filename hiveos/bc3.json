@@ -1,0 +1,27 @@
+{
+  "name": "BC3_XENITH_CUSTOM",
+  "isFavorite": false,
+  "items": [
+    {
+      "coin": "BC3",
+      "pool_ssl": false,
+      "pool_urls": [
+        "theminershaven.org:3612",
+        "us.theminershaven.org:3612"
+      ],
+      "dpool_ssl": false,
+      "miner": "custom",
+      "miner_alt": "xenith",
+      "miner_config": {
+        "url": "theminershaven.org:3612\nus.theminershaven.org:3612",
+        "algo": "bc3hash",
+        "pass": "x",
+        "miner": "xenith",
+        "template": "%WAL%.%WORKER_NAME%",
+        "install_url": "https://dl.powcoins.ai/xenith/v2.4.0/xenith-2.4.0.tar.gz",
+        "user_config": "--coin bitcoin_iii"
+      },
+      "pool_geo": []
+    }
+  ]
+}

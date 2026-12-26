@@ -1,28 +1,28 @@
 **English** | [简体中文](./docs/README.zh-CN.md) | [繁體中文](./docs/README.zh-TW.md) | [日本語](./docs/README.ja.md) | [한국어](./docs/README.ko.md)
 
-# Xenith v2.3.4
+# Xenith v2.4.0
 
 ![NVIDIA CUDA](https://img.shields.io/badge/GPU-NVIDIA%20CUDA-24648b) ![Linux x86-64](https://img.shields.io/badge/Linux-x86__64-24648b) ![HiveOS Custom Miner](https://img.shields.io/badge/HiveOS-Custom%20Miner-24648b) ![Docker GHCR](https://img.shields.io/badge/Docker-ghcr.io%2Faicoder--xx%2Fxenith-0ea5e9)
 
-High-efficiency multi-coin NVIDIA CUDA miner supporting **34 PoW GPU coins** (including **Pearl `PRL` / `pearlhash`**) and co-resident dual mining (`--co-coin`) on Linux `x86_64`, HiveOS, Docker, and Windows 10 / 11 (`POWCOINS Desktop 2.3.4`) — built for GeForce RTX 50 / 40 / 30 and B200 / H200 / H100 / A100 GPUs.
+High-efficiency multi-coin NVIDIA CUDA miner supporting **38 PoW GPU coins** (including **Pearl `PRL` / `pearlhash`**) and co-resident dual mining (`--co-coin`) on Linux `x86_64`, HiveOS, Docker, and Windows 10 / 11 (`POWCOINS Desktop 2.4.0`) — built for GeForce RTX 50 / 40 / 30 and B200 / H200 / H100 / A100 GPUs.
 Developer fee: **0.5%** on Pearl (`PRL`) and **2.0%** on supported altcoins. **[Web Configurator & Live Benchmarks (powcoins.ai/xenith)](https://powcoins.ai/xenith)** · **[Latest Releases](https://github.com/AICoder-xx/xenith/releases/latest)**
 
 ## 1. Downloads
 
 | Platform | Package / Image | Size |
 | :--- | :--- | :--- |
-| **Linux (`x86_64`)** | [`xenith-2.3.4-linux-x86_64.tar.zst`](https://github.com/AICoder-xx/xenith/releases/download/v2.3.4/xenith-2.3.4-linux-x86_64.tar.zst) · [Mirror](https://dl.powcoins.ai/xenith/v2.3.4/xenith-2.3.4-linux-x86_64.tar.zst) · [`install.sh`](https://github.com/AICoder-xx/xenith/releases/download/v2.3.4/install.sh) | 41.2 MiB |
-| **HiveOS Custom Miner** | [`xenith-2.3.4.tar.gz`](https://github.com/AICoder-xx/xenith/releases/download/v2.3.4/xenith-2.3.4.tar.gz) · [Mirror](https://dl.powcoins.ai/xenith/v2.3.4/xenith-2.3.4.tar.gz) | 49.5 MiB |
-| **Docker & Cloud GPUs** | `ghcr.io/aicoder-xx/xenith:2.3.4` · [Cloud Templates](./docker/templates/) | — |
-| **Windows 10 / 11** | **POWCOINS Desktop 2.3.4 (`win64`)** installer and portable ZIP on [GitHub Releases](https://github.com/AICoder-xx/xenith/releases/tag/v2.3.4) & [powcoins.ai/xenith](https://powcoins.ai/xenith). | — |
+| **Linux (`x86_64`)** | [`xenith-2.4.0-linux-x86_64.tar.zst`](https://github.com/AICoder-xx/xenith/releases/download/v2.4.0/xenith-2.4.0-linux-x86_64.tar.zst) · [Mirror](https://dl.powcoins.ai/xenith/v2.4.0/xenith-2.4.0-linux-x86_64.tar.zst) · [`install.sh`](https://github.com/AICoder-xx/xenith/releases/download/v2.4.0/install.sh) | 52.1 MiB |
+| **HiveOS Custom Miner** | [`xenith-2.4.0.tar.gz`](https://github.com/AICoder-xx/xenith/releases/download/v2.4.0/xenith-2.4.0.tar.gz) · [Mirror](https://dl.powcoins.ai/xenith/v2.4.0/xenith-2.4.0.tar.gz) | 61.8 MiB |
+| **Docker & Cloud GPUs** | `ghcr.io/aicoder-xx/xenith:2.4.0` · [Cloud Templates](./docker/templates/) | — |
+| **Windows 10 / 11** | **POWCOINS Desktop 2.4.0 (`win64`)** installer and portable ZIP on [GitHub Releases](https://github.com/AICoder-xx/xenith/releases/tag/v2.4.0) & [powcoins.ai/xenith](https://powcoins.ai/xenith). | — |
 
 <details>
-<summary>SHA-256 Checksums (v2.3.4)</summary>
+<summary>SHA-256 Checksums (v2.4.0)</summary>
 
 ```text
-63c79a795fe3cde2c21b1c4e551e68b9130a927fa8b3d9d984bbba4422e32287  xenith-2.3.4-linux-x86_64.tar.zst
-03777f029a20e8d7779d9ebab10a941fb7c6537c6820303d3d7c1aa447969329  xenith-2.3.4.tar.gz
-b15080ae66c35bc4093a15fa61a8aa57a3ec42a17f6e88af5c1af5ea89425bbd  install.sh
+c87f6c8fc797133dac1b81e9f2493c1321529c6c5641967d5434f12f0a113aba  xenith-2.4.0-linux-x86_64.tar.zst
+84417749bbdc94e1b213ee83dbc332ac057158d45afdc0b590c3e577d1a84c56  xenith-2.4.0.tar.gz
+daea1a5fe36650a1fa482f6562935692da2f67af1f998d32631ecd00018773d9  install.sh
 ```
 
 Verify with `sha256sum -c SHA256SUMS.txt` ([`SHA256SUMS.txt`](./SHA256SUMS.txt)).
@@ -41,7 +41,7 @@ curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
 ```
 
 **HiveOS Custom Miner** ([`hiveos/pearl.json`](./hiveos/pearl.json)):
-- **Installation URL**: `https://dl.powcoins.ai/xenith/v2.3.4/xenith-2.3.4.tar.gz`
+- **Installation URL**: `https://dl.powcoins.ai/xenith/v2.4.0/xenith-2.4.0.tar.gz`
 - **Hash algorithm**: `pearlhash` · **Miner name**: `xenith`
 - **Template**: `%WAL%.%WORKER_NAME%` · **Pool URL**: `hk.pool.peryn.ai:3333`
 - **Extra args**: `--auto-tune` (or `--rig-power-cap <W>`)
@@ -49,7 +49,7 @@ curl -fsSL 'https://powcoins.ai/xenith/install.sh' | sudo bash
 **Docker & Cloud GPUs** ([Vast.ai](./docker/templates/vastai-template.json) · [RunPod](./docker/templates/runpod-template.json) · [Clore.ai](./docker/templates/clore-template.json)):
 
 ```sh
-docker run -d --name xenith --restart unless-stopped --gpus all   -e WALLET='<YOUR_PRL_WALLET>' -e WORKER='auto'   -e POOL='tls://hk.pool.peryn.ai:3443' -e BACKUP_POOL='singapore.pool.peryn.ai:3333'   -e AUTO_TUNE='1' ghcr.io/aicoder-xx/xenith:2.3.4
+docker run -d --name xenith --restart unless-stopped --gpus all   -e WALLET='<YOUR_PRL_WALLET>' -e WORKER='auto'   -e POOL='tls://hk.pool.peryn.ai:3443' -e BACKUP_POOL='singapore.pool.peryn.ai:3333'   -e AUTO_TUNE='1' ghcr.io/aicoder-xx/xenith:2.4.0
 ```
 
 ## 3. Common Options
@@ -64,34 +64,52 @@ docker run -d --name xenith --restart unless-stopped --gpus all   -e WALLET='<YO
 | `--temp-target` / `--mem-temp-target` | Core (`°C`, default `83`) and VRAM (`°C`, default `95`) thermal ceilings. |
 | `-x` / `--proxy` | Fail-closed SOCKS5 proxy for Stratum and probes (`socks5://host:1080`, RFC 1929 auth). |
 
-## 4. Benchmarks (Peryn Pool Net Hashrate)
+## 4. Benchmarks (RTX 50 / 40 / 30 Empirical Net Hashrate)
 
-Measured from share work credited by Peryn Pool after each miner's developer fee (`1 TH/s` = `10^12` MAC/s):
+Verified single-GPU and fleet net hashrate after `0.5%` developer fee (`1 TH/s` = `10^12` MAC/s; `--mem-lock 810` sweet-spot profile plus stock & turbo ranges from physical Vast / Peryn / fleet receipts):
 
-| GPU | Miner | Dev Fee | Net Hashrate (TH/s) | Board Efficiency (TH/W) |
-| :--- | :--- | :---: | :---: | :---: |
-| RTX 5090 | `Xenith` | 0.5% | **443.8** | **0.894** |
-| RTX 5090 | `OneZ***Miner 1.8.7` / `Pe*kMiner 2.22.3` / `B*Miner 100.90` | 1–2% | 382.2 / 427.6 / 329.9 | 0.764 / 0.855 / 0.660 |
-| RTX 4090 | `Xenith` | 0.5% | **365.5** | **0.880** |
-| RTX 4090 | `OneZ***Miner 1.8.7` / `Pe*kMiner 2.22.3` / `B*Miner 100.90` | 1–2% | 365.5 / 352.5 / 339.4 | 0.813 / 0.785 / 0.755 |
-| RTX 5080 | `Xenith` | 0.5% | **227.8** | **0.884** |
-| RTX 5080 | `OneZ***Miner 1.8.7` / `Pe*kMiner 2.22.1` / `B*Miner 100.90` | 1–2% | 205.7 / 201.9 / 198.9 | 0.800 / 0.785 / 0.771 |
+| GPU (Arch) | Profile | Xenith v2.4.0 Net (TH/s) | Board Power (W) | Net Efficiency (TH/W) | Stock / Turbo Net Range (TH/s) |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **RTX 5090** (`sm_120`) | `810 MHz` / Peryn `500 W` | **451.9** (443.8 Peryn) | 460 W (496 W) | **0.983** (0.894) | 452.3 stock / **479.8** turbo |
+| **RTX 5080** (`sm_120`) | `810 MHz` (`260–288 W`) | **246.6** (227.8 Peryn) | 260 W (258 W) | **0.948** (0.884) | 237.4 stock / **261.6** turbo |
+| **RTX 5070 Ti** (`sm_120`) | `810 MHz` (`250 W`) | **211.1** | 250 W | **0.844** | 198.8 stock / **214.3** turbo |
+| **RTX 5070** (`sm_120`) | Stock Verified | **136.8** | 180 W | **0.759** | **136.8** stock |
+| **RTX 5060 Ti 16GB** (`sm_120`) | `810 MHz` (`150 W`) | **109.6** | 142 W | **0.770** | 100.9 stock / **111.6** turbo |
+| **RTX 5060** (`sm_120`) | `810 MHz` (`123 W`) | **85.7** | 113 W | **0.756** | 79.3 stock / **88.4** turbo |
+| **RTX 4090** (`sm_89`) | `810 MHz` (`360 W`) | **345.8** | 359 W | **0.963** | 340.4 stock / **369.9** turbo |
+| **RTX 4080 SUPER** (`sm_89`) | Stock Verified | **223.9** | 296 W | **0.756** | **223.9** stock |
+| **RTX 4080** (`sm_89`) | Stock Verified | **210.1** | 269 W | **0.781** | **210.1** stock |
+| **RTX 4070 Ti SUPER** (`sm_89`) | Stock Verified | **185.8** | 282 W | **0.658** | **185.8** stock |
+| **RTX 4070 Ti** (`sm_89`) | Stock Verified | **166.7** | 260 W | **0.641** | **166.7** stock |
+| **RTX 4070 SUPER** (`sm_89`) | Stock Verified | **153.0** | 220 W | **0.697** | **153.0** stock |
+| **RTX 4070** (`sm_89`) | Stock Verified | **126.1** | 180 W | **0.700** | **126.1** stock |
+| **RTX 4060 Ti** (`sm_89`) | `810 MHz` (`132 W`) | **101.3** | 132 W | **0.769** | 96.6 stock / **104.3** turbo |
+| **RTX 3090** (`sm_86`) | Stock Verified | **146.0** | 348 W | **0.419** | **146.0** stock |
+| **RTX 3080 10GB** (`sm_86`) | Stock Verified | **133.3** | 378 W | **0.352** | **133.3** stock |
+| **RTX 3080 Ti** (`sm_86`) | `260 W` Host Cap | **121.7** | 259 W | **0.471** | **121.7** (`260 W` cap) |
+| **RTX 3070 Ti** (`sm_86`) | Stock Verified | **97.6** | 308 W | **0.317** | **97.6** stock |
+| **RTX 3070** (`sm_86`) | `810 MHz` (`192 W`) | **86.7** | 191 W | **0.454** | 84.2 stock / **94.6** turbo |
+| **RTX 3060 Ti** (`sm_86`) | Stock Verified | **67.8** | 187 W | **0.363** | **67.8** stock |
+| **RTX 3060 12GB** (`sm_86`) | `810 MHz` (`136 W`) | **54.4** | 136 W | **0.401** | 50.3 stock / **56.3** turbo |
+| **RTX 2080 Ti** (`sm_75`) | Stock Verified | **55.0** | 248 W | **0.222** | **55.0** stock |
 
 ![Net User Hashrate by GPU](./docs/assets/benchmark-hashrate.png)
 
 ![Net Board Efficiency by GPU](./docs/assets/benchmark-efficiency.png)
 
-Full 38-GPU reference benchmarks and live pool presets: **[powcoins.ai/xenith](https://powcoins.ai/xenith)**.
+Full 41-GPU reference benchmarks and live pool presets: **[powcoins.ai/xenith](https://powcoins.ai/xenith)**.
 
-## 5. Changelog (v2.3.4)
+## 5. Changelog (v2.4.0)
 
+- **38 GPU PoW Coins (`TRAI` / `QBQ` / `POWM`), Multi-Vendor AMD / Intel, LAN Proxy, Pearl `B02+` / V4 FP8 & POWCOINS Desktop 2.4.0 Command Center (`v2.4.0`)**: Expanded GPU support to **38 coins** with **Tenrai (`TRAI`)**, **QUBIQOIN (`QBQ`)**, and **PowMachina (`POWM` `0.8268 MH/s`)**, ported ForgeMiner v2.3.0 host features (`--cclk-mode`, `--dag-reset-mclock`, Tenrai TLS pools, NEB aliases), added native **AMD Radeon (ROCm HIP / OpenCL)** & **Intel Arc (OpenCL)** backends and a bundled asyncio LAN Stratum/TLS proxy. Accelerated **Nebius (`NEB` / `neb_v2`)** screening by **+36.8%** with **0 B register spill across all 7 CUDA architectures (429 native kernels)**, rebuilt Turing RTX 20 & unlocked CMP 30HX–170HX kernels, shipped H100 / B200 / GB10 & 4-arch Pearl V4 FP8 native/dual-mode kernels (verified live on RTX 4080 Laptop), and rolled out Pearl `B02+` persistent-SMEM + single-stream scheduling (**RTX 5080** `244.5 TH/s` net @ `288 W` / `261.2 TH/s` turbo at `3.4 W` lower draw; **RTX 3060** `54.6 TH/s` net @ `135 W` / `57.0 TH/s` turbo, `+0.79%` efficiency). Added `405 MHz` VRAM guard, dual-rail undervolt probing, isolated per-GPU clock rollback, and Windows **POWCOINS Desktop 2.4.0** LAN fleet monitoring, 4-point fan curve editor, 1-click pool latency ranking, read-only wallet balance lookup, 5 UI languages, 3-tier `810 MHz` presets, Pareto auto dual-mining, and gaming/AI yield.
+- **Full RTX 50 / 40 / 30 / 20 Empirical Pearl Benchmark Expansion, 38 GPU PoW Coins (`BC3`), Quantus Zero-Spill & Proxima `5.38 GH/s` Kernels (`v2.3.5`)**: Added 16 newly verified physical GPU Pearl (`PRL`) benchmark profiles and `12` built-in 3-tier (`quiet` / `balanced` / `turbo`) `810 MHz` presets (**RTX 5070** `136.8 TH/s` @ `180 W`, **RTX 5060 Ti 16GB** `109.6 TH/s` @ `142 W`, **RTX 5060** `85.7 TH/s` @ `113 W`, **RTX 4080 SUPER** `223.9 TH/s` @ `296 W`, **RTX 4080** `210.1 TH/s` @ `269 W`, **RTX 4070 Ti SUPER** `185.8 TH/s` @ `282 W`, **RTX 4070 Ti** `166.7 TH/s` @ `260 W`, **RTX 4070 SUPER** `153.0 TH/s` @ `220 W`, **RTX 4070** `126.1 TH/s` @ `180 W`, **RTX 3090** `146.0 TH/s` @ `348 W`, **RTX 3080** `133.3 TH/s` @ `378 W`, **RTX 3080 Ti** `121.7 TH/s` @ `259 W`, **RTX 3070 Ti** `97.6 TH/s` @ `308 W`, **RTX 3070** `86.7 TH/s` @ `191 W`, **RTX 3060 Ti** `67.8 TH/s` @ `187 W`, **RTX 2080 Ti** `55.0 TH/s` @ `248 W`). Added **Bitcoin III (`BC3` / `bc3hash`)** as the 35th GPU PoW coin across Linux & Windows Desktop, a 21-round zero-spill **Quantus (`QNT`)** Poseidon2 kernel with 32x faster async ZPS scouting & non-blocking pool failover, **`5.38 GH/s` Proxima (`PROX`)** kernel, Pearl PIP-3 FP8 (`cert_version=4`) hot-switch parity on Windows, `danusha v0.2.9` & `kobold v1.2.1` Stratum upgrades, Decimal-exact `--dual-factor auto` Pareto co-mining calibration & 3-phase `--benchmark <SEC> --tidal-standby-coin` tidal slot-switch verification, per-GPU multi-card fault quarantine, `40`-character worker names, and Windows `POWCOINS Desktop 2.4.0` stale-vs-rejected share split (`Acc / Stale / Rej`).
 - **RTX 30 & 40 Series Pearl Kernel Pipeline Bug Fix (`+10%..+14%` Net Hashrate) & Native Diskless Fleet Support (`v2.3.4`)**: Fixed an `sm_86`/`sm_89` CUDA kernel pipeline scheduling bug that previously under-fed Tensor Cores and caused abnormally low board power draw on RTX 30/40 GPUs (restoring `98.9%–99.6%` dense physical ceiling utilization: **RTX 4090** `345.8 TH/s` net @ `359 W` `810 MHz` / `369.9 TH/s` net turbo; **RTX 4060 Ti** `96.6 TH/s` stock / `101.3 TH/s` @ `132 W` / `104.3 TH/s` turbo; **RTX 3060 12GB** `50.3 TH/s` stock / `54.4 TH/s` @ `136 W` / `56.3 TH/s` turbo after `0.5%` fee) while cutting locked-clock dynamic power on RTX 50 GPUs. Added Linux `--tune-profile-url` per-MAC HTTP/HTTPS curve pull/push, `--tune-model-fallback`, `--export-oc-config`, read-only NFS compatibility, Windows diskless read-only game-disk template seeding with `{HOST}`/`{MAC}` worker expansion and model-name OC lookup, custom Stratum proxy `--pool-format` `wallet.worker` pass-through, and Windows `zstd` share verification + live `--compute-quota` slider throttling.
 - **Parano1d (`NOID` / Poseidon2b) `+3.39%` Kernel Optimization & Epic Cash (`EPIC`) Stratum Upgrade**: Higher Poseidon2b GPU throughput across RTX 50/40/30 and Hopper/Blackwell GPUs, full upstream `EpicCash/epic` Stratum compatibility (`pre_pow` hashing, 63-bit multi-GPU nonce partitions, `Epicbox` `address@domain#worker` logins, idle `keepalive`), hardened host-device share integrity, and `4096`-character post-quantum wallet validation.
 - **Interactive Zero-CDN Web Console (`--ui-console`) & Power Profiles (`--power-profile quiet|balanced|turbo`)**: Built-in `:4068/dashboard` telemetry & live hardware tuning console (`--live-apply`) plus one-shot `--re-tune` / `--profit-scan` digest caching (`--bypass-tune-cache` to override).
 - **Net-Profit Clock & Voltage Scanner (`--profit-scan [fast|deep]`, `--apply-scan`)**: Crash-resumable grid search ranking operating points by net electricity-adjusted profit with periodic re-evaluation (`--reprice-interval`).
 - **Precision Clock, Thermal Fan-Curve & Rail-Topology Tuning**: Native NVML locked-clock, V/F offset, power, and hysteresis thermal fan-curve control (`--core-lock`, `--core-offset`, `--mem-lock`, `--power-limit`, `--thermal-fan 60C@25-75`, `--fan-response`), rail-topology validation (`--core-mv`, `--undervolt-seek`, `--fabric-scale`, `--fabric-floor-mv`, `--fabric-cap-mhz`, `--sram-floor-mv`, gracefully reporting `driver_locked` on PMU-locked Linux drivers), and `--fault-trace` crash forensics.
 - **Desktop Co-Existence & Regional TLS Failover**: Automatic desktop/3D workload yield (`--desktop-yield`, `--compute-quota`, `--vram-cap`, `--hold-mem-lock`), latency-ranked regional failover (`--region-rtt-rank`, `--primary-hold-sec`), and SPKI public-key pinning (`--cert-pin-first`, `--cert-pubkey-sha256`).
-- **34 GPU PoW Coins, Co-Mining (`--co-coin`) & POWCOINS Desktop 2.3.4 (`win64`)**: Full 34-coin CUDA kernel suite (0.5% developer fee on Pearl `PRL`, 2.0% on supported altcoins) with seamless backward compatibility for existing `/etc/xenith/config.json`, `autotune.json`, and `v2.0.x` CLI scripts; see [docs/PARAMETERS.md](./docs/PARAMETERS.md).
+- **38 GPU PoW Coins, Co-Mining (`--co-coin`) & POWCOINS Desktop 2.3.5 (`win64`)**: Full 38-coin CUDA kernel suite (0.5% developer fee on Pearl `PRL`, 2.0% on supported altcoins) with seamless backward compatibility for existing `/etc/xenith/config.json`, `autotune.json`, and `v2.0.x` CLI scripts; see [docs/PARAMETERS.md](./docs/PARAMETERS.md).
 
 ## 6. Support & License
 
