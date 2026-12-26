@@ -1,6 +1,6 @@
 {
-  "name": "Xenith v2.4.0 — AMD Instinct MI300X / MI350X (ROCm) Multi-Coin Miner",
-  "imageName": "ghcr.io/aicoder-xx/xenith:2.4.0",
+  "name": "Xenith v2.4.1 — AMD Instinct MI300X / MI350X (ROCm) Multi-Coin Miner",
+  "imageName": "ghcr.io/aicoder-xx/xenith:2.4.1",
   "containerDiskInGb": 12,
   "volumeInGb": 0,
   "ports": "4068/http",

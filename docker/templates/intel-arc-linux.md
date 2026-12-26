@@ -48,7 +48,7 @@ docker run -d --name xenith-intel-arc --restart unless-stopped \
   -e AUTO_TUNE="0" \
   -e TEMP_TARGET="82" \
   -e API_BIND="127.0.0.1:4068" \
-  ghcr.io/aicoder-xx/xenith:2.4.0
+  ghcr.io/aicoder-xx/xenith:2.4.1
 ```
 
 ## 3. Multi-Coin Environment Presets

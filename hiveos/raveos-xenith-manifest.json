@@ -2,7 +2,7 @@
   "schema": "raveos.custom_miner_manifest.v1",
   "name": "xenith",
   "display_name": "Xenith Multi-Coin GPU Miner",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "homepage": "https://powcoins.ai/xenith",
   "repository": "https://github.com/AICoder-xx/xenith",
   "developer_fee_disclosure": {
@@ -11,15 +11,15 @@
   },
   "packages": {
     "linux_x86_64_zst": {
-      "url": "https://dl.powcoins.ai/xenith/v2.4.0/xenith-2.4.0-linux-x86_64.tar.zst",
-      "mirror_url": "https://github.com/AICoder-xx/xenith/releases/download/v2.4.0/xenith-2.4.0-linux-x86_64.tar.zst",
-      "sha256": "c87f6c8fc797133dac1b81e9f2493c1321529c6c5641967d5434f12f0a113aba",
+      "url": "https://dl.powcoins.ai/xenith/v2.4.1/xenith-2.4.1-linux-x86_64.tar.zst",
+      "mirror_url": "https://github.com/AICoder-xx/xenith/releases/download/v2.4.1/xenith-2.4.1-linux-x86_64.tar.zst",
+      "sha256": "0fffdc9b3f1555395d90b0e3954511c12fe3e6f76375961493f30e5f5dfdc19f",
       "binary_relpath": "bin/xenith"
     },
     "custom_tar_gz": {
-      "url": "https://dl.powcoins.ai/xenith/v2.4.0/xenith-2.4.0.tar.gz",
-      "mirror_url": "https://github.com/AICoder-xx/xenith/releases/download/v2.4.0/xenith-2.4.0.tar.gz",
-      "sha256": "84417749bbdc94e1b213ee83dbc332ac057158d45afdc0b590c3e577d1a84c56",
+      "url": "https://dl.powcoins.ai/xenith/v2.4.1/xenith-2.4.1.tar.gz",
+      "mirror_url": "https://github.com/AICoder-xx/xenith/releases/download/v2.4.1/xenith-2.4.1.tar.gz",
+      "sha256": "8b10929dba94af887ed708b51a57fefcfce7df9aaaabc84daf4d91ac49e98009",
       "binary_relpath": "xenith"
     }
   },

@@ -13,7 +13,7 @@ name: xenith-farm-proxy
 
 services:
   xenith-proxy:
-    image: ghcr.io/aicoder-xx/xenith:2.4.0
+    image: ghcr.io/aicoder-xx/xenith:2.4.1
     container_name: xenith-proxy
     restart: unless-stopped
     security_opt:

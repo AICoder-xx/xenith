@@ -5,10 +5,10 @@ LABEL org.opencontainers.image.title="Xenith Pearl (PRL) GPU Miner" \
       org.opencontainers.image.description="High-efficiency NVIDIA CUDA & Tensor Core PearlHash miner (B200/H200/H100/A100 & RTX 50/40/30) with Per-Die Silicon Auto-Tune" \
       org.opencontainers.image.url="https://powcoins.ai/xenith" \
       org.opencontainers.image.source="https://github.com/AICoder-xx/xenith" \
-      org.opencontainers.image.version="2.4.0"
+      org.opencontainers.image.version="2.4.1"
 
-ARG XENITH_VERSION=2.4.0
-ARG XENITH_SHA256="c87f6c8fc797133dac1b81e9f2493c1321529c6c5641967d5434f12f0a113aba"
+ARG XENITH_VERSION=2.4.1
+ARG XENITH_SHA256="0fffdc9b3f1555395d90b0e3954511c12fe3e6f76375961493f30e5f5dfdc19f"
 ARG LOCAL_ARCHIVE=""
 
 ENV DEBIAN_FRONTEND=noninteractive \

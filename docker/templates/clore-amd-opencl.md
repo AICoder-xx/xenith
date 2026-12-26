@@ -22,7 +22,7 @@ Paste into the Clore.ai custom Docker template editor and replace `<YOUR_WALLET>
 
 ```json
 {
-  "image": "ghcr.io/aicoder-xx/xenith:2.4.0",
+  "image": "ghcr.io/aicoder-xx/xenith:2.4.1",
   "ports": {
     "4068": "http"
   },
@@ -70,7 +70,7 @@ docker run -d --name xenith-amd --restart unless-stopped \
   -e WORKER="amd-7900xtx-01" \
   -e POOL="tls://hk.pool.peryn.ai:3443" \
   -e BACKUP_POOL="singapore.pool.peryn.ai:3333" \
-  ghcr.io/aicoder-xx/xenith:2.4.0
+  ghcr.io/aicoder-xx/xenith:2.4.1
 ```
 
 ### Multi-Coin Presets (`BC3` / `Quantus` / `Proxima`)
